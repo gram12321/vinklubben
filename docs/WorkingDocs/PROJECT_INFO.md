@@ -4,8 +4,13 @@ This page inventories the current checkout. Product direction belongs in [design
 
 ## Repository status
 
-The repository is a documentation-and-skills starting point. No application scaffold, package manifest, source modules, database configuration, or verified run commands are documented here yet. Confirm current files before making implementation or setup claims.
+The repository contains a Vite React/TypeScript prototype. Source is in `src/`; Vite configuration is in `vite.config.ts`. No database configuration is present.
 
 ## Verified commands
 
-None recorded. Add commands only after confirming they exist in the project configuration and run as described.
+| Command | Purpose |
+|---|---|
+| `npm install` | Install project dependencies. |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check TypeScript and create a Vite production build. |
+| `npm run preview` | Preview the production build locally. |
