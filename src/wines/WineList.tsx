@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Activity, Wine } from './types';
-import { wineTypes } from './catalog';
-import './css/wine-list.css';
+import type { Activity, Wine } from '../shared/types';
+import { wineTypes } from '../shared/catalog';
+import '../css/wine-list.css';
 
 function countryKey(value: string): string {
   return value.trim().toLocaleLowerCase('da-DK');
@@ -46,7 +46,7 @@ export function WineList({ wines, activities, onSelect }: { wines: Wine[]; activ
       return (sort === 'priceAsc' ? left - right : right - left) || defaultOrder(a, b);
     }
     const values = sort === 'country' ? [a.facts.country, b.facts.country] : sort === 'type' ? [a.facts.color, b.facts.color] :
-      sort === 'activity' ? [byId.get(activityId(a))!.name, byId.get(activityId(b))?.name] : null;
+      sort === 'activity' ? [byId.get(activityId(a))?.name, byId.get(activityId(b))?.name] : null;
     if (values) {
       if (!values[0] || !values[1]) return !values[0] && !values[1] ? defaultOrder(a, b) : !values[0] ? 1 : -1;
       return values[0].localeCompare(values[1], 'da', { sensitivity: 'base' }) || defaultOrder(a, b);
@@ -63,6 +63,6 @@ export function WineList({ wines, activities, onSelect }: { wines: Wine[]; activ
       <label className="wine-price-filter"><span>Maks. pris <strong>{maxPrice === null ? 'Alle' : `${new Intl.NumberFormat('da-DK').format(maxPrice)} kr.`}</strong></span><input aria-label="Maksimal vinpris i kroner" type="range" min="0" max={priceLimit} step="10" value={maxPrice ?? priceLimit} onChange={event => setMaxPrice(Number(event.target.value) >= priceLimit ? null : Number(event.target.value))} /><span className="wine-price-scale"><span>0 kr.</span><span>{new Intl.NumberFormat('da-DK').format(priceLimit)} kr.</span></span></label>
     </div>
     <p className="wine-count" role="status">{filtered.length} af {wines.length} vine</p>
-    {filtered.length ? <div className="wine-grid">{filtered.map(item => <button className="wine-card" key={item.id} onClick={() => onSelect(item.id)}><div className="wine-image">{item.photo ? <img src={item.photo} alt="" /> : <span>♙</span>}</div><div className="wine-card-copy"><span className="eyebrow">{byId.get(activityId(item))!.name}</span><strong>{item.name || 'Den hemmelige flaske'}</strong><small>{Object.values(item.facts).some(Boolean) ? 'Facit er delvist kendt' : 'Klar til at blive afsløret'}</small><b>Se vin og smagning →</b></div></button>)}</div> : <div className="empty"><h2>Ingen vine matcher filtrene</h2><p>Prøv at ændre dine valg.</p></div>}
+    {filtered.length ? <div className="wine-grid">{filtered.map(item => <button className="wine-card" key={item.id} onClick={() => onSelect(item.id)}><div className="wine-image">{item.photo ? <img src={item.photo} alt="" /> : <span>♙</span>}</div><div className="wine-card-copy"><span className="eyebrow">{byId.get(activityId(item))?.name ?? 'Aktivitet mangler'}</span><strong>{item.name || 'Den hemmelige flaske'}</strong><small>{Object.values(item.facts).some(Boolean) ? 'Facit er delvist kendt' : 'Klar til at blive afsløret'}</small><b>Se vin og smagning →</b></div></button>)}</div> : <div className="empty"><h2>Ingen vine matcher filtrene</h2><p>Prøv at ændre dine valg.</p></div>}
   </>;
 }

@@ -1,4 +1,4 @@
-import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts } from './types';
+import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts } from '../shared/types';
 
 type Kind = 'event' | 'activity' | 'wine' | 'guess' | 'tasting' | 'cellar';
 type WineData = Omit<Wine, 'guesses' | 'tastings'>;

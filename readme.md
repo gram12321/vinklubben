@@ -4,7 +4,7 @@ A mobile-friendly site for four wine-club members to share wine experiences and 
 
 ## Current status
 
-The React and TypeScript prototype stores the itinerary, wines, photos, guesses, facts and tastings in Supabase for sharing between devices. Member selection remains local to each browser. The member profiles are currently display-only. See [project status](docs/WorkingDocs/PROJECT_INFO.md) for the connection and access model.
+The React and TypeScript prototype stores trip data in Supabase for sharing between devices. Member selection remains local to each browser. Profiles use separate photos for member selection and in-app avatars; members can upload replacements on their profile page after `supabase/member_photo_storage.sql` is applied. The home page features the shared group photo. See [project status](docs/WorkingDocs/PROJECT_INFO.md) for the connection and access model.
 
 ## Run the prototype
 

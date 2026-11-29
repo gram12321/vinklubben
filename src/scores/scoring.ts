@@ -1,5 +1,5 @@
-import { characteristics, members } from './catalog';
-import type { Answers, Member, TastingNote, Trip } from './types';
+import { characteristics, members } from '../shared/catalog';
+import type { Answers, Member, TastingNote, Trip } from '../shared/types';
 
 function normalized(value: string | undefined): string { return value?.trim().toLocaleLowerCase('da-DK') ?? ''; }
 function number(value: string | undefined): number | null {

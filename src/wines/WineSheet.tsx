@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { characteristics, members, notes } from './catalog';
-import type { Member, Wine } from './types';
+import { characteristics, members, notes } from '../shared/catalog';
+import type { Member, Wine } from '../shared/types';
 
 type RatingSeries = { name: string; color: string; values: (number | null)[] };
 const memberColors: Record<Member, string> = { Lars: '#b66345', Jonathan: '#527fa0', Steffensen: '#8a6aab', Gram: '#c18a2e' };
