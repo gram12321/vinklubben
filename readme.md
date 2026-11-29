@@ -1,14 +1,14 @@
-﻿# Vinklubben
+# Vinklubben
 
 A mobile-friendly site for four wine-club members to share wine experiences and tastings, follow the trip plan, and guess wine prices while traveling together.
 
 ## Current status
 
-The prototype uses React, TypeScript, and Vite. Its welcome page currently displays only “Hej”. Tailwind CSS remains optional. Supabase may be considered if the shared experience needs a database; no backend is configured.
+The React and TypeScript prototype stores the itinerary, wines, photos, guesses, facts and tastings in Supabase for sharing between devices. Member selection remains local to each browser. The member profiles are currently display-only. See [project status](docs/WorkingDocs/PROJECT_INFO.md) for the connection and access model.
 
 ## Run the prototype
 
-Install dependencies and start the development server:
+Create a local `.env.local` containing `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the configured project. Restart Vite after changing these variables. Install dependencies and start the development server:
 
 ```sh
 npm install

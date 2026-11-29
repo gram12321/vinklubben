@@ -1,21 +1,43 @@
-﻿# Product Direction
+# Vinklubben – brief til fremtidige agenter
 
-This document records confirmed direction and open questions. It does not specify unapproved behavior or claim implementation.
+## Formål og tone
 
-## Confirmed direction
+Vinklubben er et mobilvenligt site til Lars, Jonathan, Steffensen og Gram, som alle fire skal kunne bruge på deres telefoner under en fælles vintur. Her skal de kunne følge dagens plan, dele vinoplevelser og dyste i at gætte og smage vin.
 
-- Build a site for four Vinklubben members to use on their phones while traveling together.
-- Support the goals of sharing wine experiences and tastings, consulting the trip plan/agenda, and guessing wine prices.
-- The intended technology is React and TypeScript. Tailwind CSS is optional.
-- Supabase is a candidate database if the product needs shared persistence; no backend decision or setup has been made.
+Tonen er munter og uformel: hårde, platte jokes og kærlige stikpiller til hinanden – især taberne – må gerne præge både design og tekst. Et muligt slogan er: **“Det er jo ikke en konkurrence – meeen det er da sjovest at vinde.”**
 
-## Open product decisions
+## Oplevelsen
 
-- How members reach the site and whether it needs a private link, sign-in, or another access model.
-- Whether member identity is needed, and how entries are attributed to people.
-- What data is stored, who can edit it, and how long it remains available.
-- Whether the site must work without connectivity during the trip.
-- The shape of tasting notes, itinerary editing, price-guess rounds, scoring, and reveal timing.
-- Where the site will be hosted and whether it needs a custom domain.
+- Man starter med at identificere sig ved at trykke på sit billede blandt de fire medlemmer. Der er ikke brug for login eller sikkerhed, men man skal kunne skifte identitet, hvis man vælger forkert.
+- Deltagerne skal kunne se planen og dagsordenen for turen og registrere de steder, de besøger.
+- En vin skal kunne oprettes, gerne ved at tage et billede, og derefter være synlig for alle. Vinen knyttes til et sted og kan være kendt, delvis kendt eller ukendt ved blindsmagning. Automatisk genkendelse som Vivino kan overvejes senere.
+- Alle kan gætte på vinens egenskaber: drue, land, region, producent, årgang, pris, tid på fad og de seks smagskarakteristika. Farve gættes ikke, men kan indtastes som facit (rød, hvid eller orange). Gæt og fakta holdes adskilt, og alle medlemmer kan indtaste facit, når vinen bliver kendt.
+- De seks smagskarakteristika vurderes på en skala fra 1 til 10. Smagsnoter vurderes også på styrke fra 1 til 10; 0 betyder, at noten ikke er valgt. Vinarket viser spiderweb-profiler for gennemsnittet af både noter og karakteristika.
+- En stilling viser medlemmernes samlede point.
+- Turens program dækker fredag 4. og lørdag 5. december 2026; søndag indgår ikke. Oplysningernes aftalestatus skal fremgå.
+- Medlemmernes vinprofiler er offentligt synlige i appen og bruges foreløbig kun til visning. Grams personlige vinprofil er udgangspunkt for den første profil.
+- Vinpræsentationen kan hente visuel inspiration i Winemaker04s vinark, karakteristika og smagshjul.
 
-Resolve only the decisions required for the next concrete feature. Do not treat optional tools or proposed flows as approved requirements.
+## Point
+
+For hver egenskab skal mindst to medlemmer have gættet, før der gives point. Hvert korrekt gæt giver **(antal gæt − 1) / antal korrekte gæt** point; forkerte gæt giver 0, aldrig minuspoint. Eksempel: Fire gæt, hvor to er korrekte, giver 1,5 point til hver af de to.
+
+Tekstfelter sammenlignes uden forskel på store og små bogstaver; karakteristika sammenlignes som præcise tal på 1–10. For hver smagsnote får et medlem 1 point, hvis mindst to andre medlemmer også har valgt noten. Styrken påvirker ikke note-pointene.
+
+**Forslag til prisgæt, endnu ikke besluttet:** Ved mindst to prisgæt får den eller de, der er tættest på facit i kroner, point efter samme formel som ovenfor, hvor de nærmeste tæller som korrekte. Øvrige får 0. Fx giver fire gæt med én nærmeste 3 point; er to lige tæt på, får de 1,5 point hver.
+
+## Teknologi og åbne valg
+
+React og TypeScript er den ønskede stak. Tailwind er valgfrit, og Supabase bruges til fælles data. Medlemsvalg er uden login eller adgangskontrol, og alle med de offentlige API-oplysninger kan læse og ændre data. Hosting og eventuel offlinefunktion er fortsat åbne valg. Identitetsvalg er ikke sikkerhed eller autentifikation.
+
+Prisformlen ovenfor er fortsat et forslag. Afsløring af gæt er fortsat et åbent produktvalg. Briefet beskriver retning og beslutninger, ikke i sig selv dokumentation for implementeret adfærd.
+
+## Events, aktiviteter og vinkælder
+
+Planen organiseres omkring flere events. Et event har navn og type, start- og slutdato, eventuelle start- og sluttidspunkter samt deltagere. Antallet af aktiviteter vises ud fra de aktiviteter, der er knyttet til eventet.
+
+Et programpunkt kaldes en **aktivitet** og har sin egen type, stednavn, adresse, dato og tidsrum, status, klubbens kontaktperson, stedets kontaktperson, korrespondancenoter og øvrige noter. Vinoplevelser og smagsvurderinger knyttes til den relevante aktivitet.
+
+Den delte vinkælder er fælles for klubben og uafhængig af et bestemt event. Hver post kan registrere antal flasker og fysisk placering samt separat angive, om klubben ønsker at smage vinen. En kældervin kan forbindes med en allerede registreret og bedømt vin.
+
+Alle fire klubmedlemmer kan oprette events og redigere fælles oplysninger. Medlemsvalg er fortsat ikke autentifikation eller adgangskontrol. Korrespondance gemmes som tekstnoter; filvedhæftninger er ikke en del af denne beslutning.

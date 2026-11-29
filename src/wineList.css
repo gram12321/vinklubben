@@ -1,0 +1,13 @@
+.wine-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 12px;background:#fff;border:1px solid #e5e9df;border-radius:9px;padding:12px}
+.wine-filters label{display:grid;align-content:start;gap:4px;font-size:.7rem;font-weight:700;color:#425447}
+.wine-filters select{width:100%;min-width:0;min-height:36px;border:1px solid #d9e0d5;border-radius:5px;background:#fcfdf9;padding:6px 9px;color:#304336;font-size:.76rem}
+.wine-filters .wine-price-filter{grid-column:span 2;gap:5px}
+.wine-price-filter>span:first-child{display:flex;justify-content:space-between;align-items:center}
+.wine-price-filter strong{font-size:.72rem;color:#365841}
+.wine-price-filter input[type=range]{width:100%;height:22px;margin:0;accent-color:#496d4e}
+.wine-price-scale{display:flex;justify-content:space-between;color:#899587;font-size:.64rem;font-weight:400}
+.wine-count{font-size:.72rem;color:#788878;margin:8px 0}
+.event-switch{display:flex;align-items:end;gap:12px;margin:-13px 0 14px}
+.event-switch label{display:grid;gap:4px;font-size:.7rem;font-weight:700;color:#425447}
+.event-switch select{min-width:190px;min-height:36px;border:1px solid #d9e0d5;border-radius:5px;background:#fff;padding:6px 30px 6px 10px;color:#304336;font-size:.78rem}
+@media(max-width:680px){.wine-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:10px}.wine-filters .wine-price-filter{grid-column:span 2}.event-switch{margin:-8px 0 12px}.event-switch select{min-width:0;max-width:min(75vw,280px)}}
