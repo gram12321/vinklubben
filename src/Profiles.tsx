@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
-import { members } from './domain';
-import type { Member } from './domain';
+import { members } from './catalog';
+import type { Member } from './types';
 
 export function Profiles({ current, onSwitch }: { current: Member; onSwitch: () => void }) {
   const [selected, setSelected] = useState<Member>(current);

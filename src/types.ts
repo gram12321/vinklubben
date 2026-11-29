@@ -1,0 +1,85 @@
+import type { characteristics, members, notes, wineTypes } from './catalog';
+
+export type Member = typeof members[number];
+export type Characteristic = typeof characteristics[number];
+export type TastingNote = typeof notes[number];
+export type WineType = typeof wineTypes[number];
+
+export type Answers = {
+  grape: string;
+  country: string;
+  price: string;
+  region?: string;
+  producer?: string;
+  vintage?: string;
+  oakMonths?: string;
+  characteristics?: Partial<Record<Characteristic, number>>;
+};
+
+export type Tasting = {
+  notes: Partial<Record<TastingNote, number>>;
+  comment: string;
+  characteristics: Partial<Record<Characteristic, number>>;
+};
+
+export type Event = {
+  id: string;
+  name: string;
+  type: string;
+  startDate: string;
+  endDate: string;
+  startTime?: string;
+  endTime?: string;
+  participants: Member[];
+};
+
+export type ActivityStatus = 'Bekræftet' | 'Reserveret' | 'Forespørgsel sendt' | 'Mulighed' | 'Planlagt' | 'Aflyst';
+
+export type Activity = {
+  id: string;
+  eventId: string;
+  type: string;
+  name: string;
+  date?: string;
+  time: string;
+  endTime?: string;
+  status?: ActivityStatus;
+  address?: string;
+  description: string;
+  ourContact?: string;
+  venueContact?: string;
+  correspondence?: string;
+};
+
+export type WineFacts = Answers & { color?: WineType };
+
+export type Wine = {
+  id: string;
+  createdAt?: string;
+  eventId: string;
+  activityId: string;
+  name: string;
+  photo: string;
+  facts: WineFacts;
+  guesses: Partial<Record<Member, Answers>>;
+  tastings: Partial<Record<Member, Tasting>>;
+};
+
+export type CellarWine = {
+  id: string;
+  wineId?: string;
+  name: string;
+  producer?: string;
+  vintage?: string;
+  quantity: number;
+  location?: string;
+  wantsTasting: boolean;
+  notes?: string;
+};
+
+export type Trip = {
+  events: Event[];
+  activities: Activity[];
+  wines: Wine[];
+  cellar: CellarWine[];
+};
