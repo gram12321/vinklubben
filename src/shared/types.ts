@@ -89,6 +89,12 @@ export type CellarWine = {
   name: string;
   producer?: string;
   vintage?: string;
+  country?: string;
+  region?: string;
+  grape?: string;
+  price?: string;
+  oakMonths?: string;
+  color?: WineType;
   quantity: number;
   location?: string;
   wantsTasting: boolean;

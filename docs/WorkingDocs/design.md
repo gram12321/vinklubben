@@ -12,7 +12,7 @@ Tonen er munter og uformel: hårde, platte jokes og kærlige stikpiller til hina
 - Deltagerne skal kunne se planen og dagsordenen for turen og registrere de steder, de besøger.
 - Forsiden bruger et fælles gruppebillede fra vinklubbens vinoplevelse.
 - En vin skal kunne oprettes, gerne ved at tage et billede, og derefter være synlig for alle. Vinen knyttes til et sted og kan være kendt, delvis kendt eller ukendt ved blindsmagning. Automatisk genkendelse som Vivino kan overvejes senere.
-- Alle kan gætte på vinens egenskaber: drue, land, region, producent, årgang, pris, tid på fad og de seks smagskarakteristika. Farve gættes ikke, men kan indtastes som facit (rød, hvid eller orange). Gæt og fakta holdes adskilt, og alle medlemmer kan indtaste facit, når vinen bliver kendt.
+- Alle kan gætte på vinens egenskaber: drue, land, region, producent, årgang, pris, tid på fad og de seks smagskarakteristika. Farve gættes ikke, men kan indtastes som facit (rød, hvid eller orange). Gæt og fakta holdes adskilt, og alle medlemmer kan indtaste facit, når vinen bliver kendt. Facit for karakteristika er gennemsnittet af medlemmernes smagsvurderinger, ikke et manuelt indtastet tal.
 - De seks smagskarakteristika vurderes på en skala fra 1 til 10. Smagsnoter vurderes også på styrke fra 1 til 10; 0 betyder, at noten ikke er valgt. Vinarket viser spiderweb-profiler for gennemsnittet af både noter og karakteristika.
 - En stilling viser medlemmernes samlede point.
 - Turens program dækker fredag 4. og lørdag 5. december 2026; søndag indgår ikke. Oplysningernes aftalestatus skal fremgå.
