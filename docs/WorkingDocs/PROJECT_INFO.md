@@ -20,7 +20,7 @@ The shared record model supports multiple events, event-linked activities and wi
 
 ## Member profiles
 
-The profile page provides one editable profile for each of the four configured members. Profiles include background, wine preferences, interests, stories, and any number of named taste charts using the wine sheet's characteristic and tasting-note scales. Gram's profile text is prefilled as an editable example; members add their own wine types and preferred characteristics and flavours. Profile records use `kind = 'profile'` in [schema.sql](../../supabase/schema.sql). Apply the updated SQL setup to the configured Supabase project before profile edits can be saved there. Like other shared records, profile records use anonymous shared read/write access and member selection is not authentication.
+The profile page provides one editable profile for each of the four configured members. Profiles include background, wine preferences, interests, stories, and any number of named taste charts using the wine sheet's characteristic and tasting-note scales. Profile content is read from shared records; members without a saved record can create their profile in the app. Profile records use `kind = 'profile'` in [schema.sql](../../supabase/schema.sql). Like other shared records, profile records use anonymous shared read/write access and member selection is not authentication.
 
 ## Verified commands
 

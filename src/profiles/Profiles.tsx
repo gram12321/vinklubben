@@ -5,7 +5,6 @@ import { MemberAvatar } from '../ui/MemberAvatar';
 import { EditButton } from '../ui/EditButton';
 import { uploadMemberPhoto } from './memberPhotos';
 import type { PhotoVersions, ProfilePhotoPurpose } from './memberPhotos';
-import { blankProfile } from './defaults';
 import type { Characteristic, Member, TastingNote, WineProfile } from '../shared/types';
 
 function PhotoUpload({ member, purpose, title, version, onUploaded }: { member: Member; purpose: ProfilePhotoPurpose; title: string; version?: number; onUploaded: (member: Member, purpose: ProfilePhotoPurpose, version: number) => void }) {
@@ -26,9 +25,12 @@ function PhotoUpload({ member, purpose, title, version, onUploaded }: { member: 
   return <article className="profile-photo-option"><MemberAvatar member={member} purpose={purpose} version={version} /><div className="profile-photo-copy"><strong>{title}</strong><small>{purpose === 'identification' ? 'Vises, når man vælger medlem.' : 'Vises ved point og rundt i appen.'}</small><label className="button outline profile-photo-upload">{busy ? 'Uploader…' : 'Vælg billede'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={choosePhoto} /></label>{message && <small className="profile-photo-message" role="status">{message}</small>}</div></article>;
 }
 
-function Radar({ labels, values, title, onEdit }: { labels: readonly string[]; values: (number | null)[]; title: string; onEdit?: () => void }) {
+function Radar({ labels, values, title, onEdit, onEmptyClick }: { labels: readonly string[]; values: (number | null)[]; title: string; onEdit?: () => void; onEmptyClick?: () => void }) {
   const axes = labels.flatMap((label, index) => values[index] === null ? [] : [{ label, value: values[index] as number }]);
-  if (!axes.length) return onEdit ? <button type="button" className="wheel-empty profile-chart-button" onClick={onEdit} aria-label={`Tilføj præferencer: ${title}`}>Tilføj dine præferencer for at tegne diagrammet.</button> : <div className="wheel-empty">Tilføj dine præferencer for at tegne diagrammet.</div>;
+  if (!axes.length) {
+    const handleEmptyClick = onEmptyClick ?? onEdit;
+    return handleEmptyClick ? <button type="button" className="wheel-empty profile-chart-button" onClick={handleEmptyClick} aria-label={`Tilføj præferencer: ${title}`}>Tilføj dine præferencer for at tegne diagrammet.</button> : <div className="wheel-empty">Tilføj dine præferencer for at tegne diagrammet.</div>;
+  }
   const center = 190, radius = 112;
   const point = (index: number, value: number) => {
     const angle = -Math.PI / 2 + index * 2 * Math.PI / axes.length;
@@ -48,13 +50,14 @@ function Radar({ labels, values, title, onEdit }: { labels: readonly string[]; v
 }
 
 const splitLines = (value: string) => value.split('\n').map(item => item.trim()).filter(Boolean);
+const emptyProfile = (member: Member): WineProfile => ({ member, name: member, introduction: '', background: '', philosophy: '', likes: [], dislikes: [], curiousAbout: [], stories: [], tasteProfiles: [] });
 
 function ProfileList({ title, items, onEdit }: { title: string; items: string[]; onEdit: () => void }) {
   return <section className="panel profile-list"><div className="profile-card-heading"><h3>{title}</h3><EditButton label={`Redigér ${title}`} onClick={onEdit} /></div>{items.length ? <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="muted">Ikke udfyldt endnu.</p>}</section>;
 }
 
-function TasteCard({ item, editing, onChange, onEditPreferences }: { item: WineProfile['tasteProfiles'][number]; editing: boolean; onChange: (next: WineProfile['tasteProfiles'][number]) => void; onEditPreferences?: () => void }) {
-  const chart = (title: string, labels: readonly (Characteristic | TastingNote)[], ratings: Partial<Record<Characteristic | TastingNote, number>>, key: 'characteristics' | 'notes') => <div className={`profile-taste-chart ${key}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><Radar labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} />{editing && <div className="profile-rating-inputs">{labels.map(label => <label key={label}>{label}<select aria-label={`${item.name}: ${label}`} value={ratings[label] ?? ''} onChange={event => onChange({ ...item, [key]: { ...ratings, [label]: event.target.value ? Number(event.target.value) : undefined } })}><option value="">—</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>)}</div>}</div>;
+function TasteCard({ item, editing, onChange, onEditPreferences, onEmptyClick }: { item: WineProfile['tasteProfiles'][number]; editing: boolean; onChange: (next: WineProfile['tasteProfiles'][number]) => void; onEditPreferences?: () => void; onEmptyClick?: () => void }) {
+  const chart = (title: string, labels: readonly (Characteristic | TastingNote)[], ratings: Partial<Record<Characteristic | TastingNote, number>>, key: 'characteristics' | 'notes') => <div className={`profile-taste-chart ${key}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><Radar labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} onEmptyClick={onEmptyClick} />{editing && <div className="profile-rating-inputs">{labels.map(label => <label key={label}>{label}<select aria-label={`${item.name}: ${label}`} value={ratings[label] ?? ''} onChange={event => onChange({ ...item, [key]: { ...ratings, [label]: event.target.value ? Number(event.target.value) : undefined } })}><option value="">—</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>)}</div>}</div>;
   return <article className="panel profile-taste-card"><h3>{item.name}</h3><div className="profile-taste-grid">{chart('Foretrukne karakteristika', characteristics, item.characteristics, 'characteristics')}{chart('Foretrukne smagsnoter', notes, item.notes, 'notes')}</div></article>;
 }
 
@@ -67,7 +70,7 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   const [tasteMode, setTasteMode] = useState<'new' | 'name' | 'preferences'>('new');
   const [baseline, setBaseline] = useState<WineProfile | undefined>();
   const existing = profiles.find(profile => profile.member === selected);
-  const profile = existing ?? blankProfile(selected);
+  const profile = existing ?? emptyProfile(selected);
   function beginEdit(field: Exclude<typeof editing, 'taste' | null>) {
     setBaseline(existing);
     const value = profile[field];
@@ -82,7 +85,7 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   }
   function saveTaste() {
     if (!taste) return;
-    const original = baseline ?? blankProfile(selected);
+    const original = baseline ?? emptyProfile(selected);
     const updated = { ...taste, name: taste.name.trim() };
     const exists = original.tasteProfiles.some(item => item.id === taste.id);
     void save({ tasteProfiles: exists ? original.tasteProfiles.map(item => item.id === taste.id ? updated : item) : [...original.tasteProfiles, updated] });
@@ -95,11 +98,11 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   }
   function tasteEditor() {
     if (!taste) return null;
-    return <div className="profile-taste-editor">{tasteMode === 'preferences' ? <TasteCard item={taste} editing onChange={setTaste} /> : <div className="panel profile-field"><label htmlFor="taste-name">Navn på vintypen</label><input id="taste-name" autoFocus placeholder="Fx let og frisk rødvin" value={taste.name} onChange={event => setTaste({ ...taste, name: event.target.value })} /></div>}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy || !taste.name.trim()} onClick={saveTaste}>{busy ? 'Gemmer…' : tasteMode === 'new' ? 'Opret vintype' : 'Gem'}</button></div></div>;
+    return <div className="profile-taste-editor">{tasteMode === 'preferences' ? <TasteCard item={taste} editing onChange={setTaste} onEmptyClick={() => setEditing(null)} /> : <div className="panel profile-field"><label htmlFor="taste-name">Navn på vintypen</label><input id="taste-name" autoFocus placeholder="Fx let og frisk rødvin" value={taste.name} onChange={event => setTaste({ ...taste, name: event.target.value })} /></div>}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy || !taste.name.trim()} onClick={saveTaste}>{busy ? 'Gemmer…' : tasteMode === 'new' ? 'Opret vintype' : 'Gem'}</button></div></div>;
   }
   async function save(patch: Partial<WineProfile>) {
     setBusy(true);
-    try { if (await onSave({ ...(baseline ?? blankProfile(selected)), ...patch }, baseline)) setEditing(null); }
+    try { if (await onSave({ ...(baseline ?? emptyProfile(selected)), ...patch }, baseline)) setEditing(null); }
     finally { setBusy(false); }
   }
   function editor(field: Exclude<typeof editing, 'taste' | null>, title: string, multiline = true) {
@@ -109,7 +112,7 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   function list(field: 'likes' | 'dislikes' | 'curiousAbout', title: string) {
     return editing === field ? editor(field, title) : <ProfileList title={title} items={profile[field]} onEdit={() => beginEdit(field)} />;
   }
-  const isBlank = !existing && selected !== 'Gram';
+  const isBlank = !existing;
   return <section className="profiles-page">
     <div className="page-heading"><div><span className="eyebrow">FIRE PERSONER · MANGE MENINGER</span><h1>Vinprofiler<span className="accent">.</span></h1><p>Smag, erfaring og flaskerne, vi husker.</p></div></div>
     <div className="profile-picker" aria-label="Vælg vinprofil">{members.map(name => <button key={name} aria-pressed={selected === name} className={selected === name ? 'selected' : ''} onClick={() => { setSelected(name); setEditing(null); }}>{name}{current === name ? ' · dig' : ''}</button>)}</div>
