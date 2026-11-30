@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { members } from './shared/catalog';
 import { emptyTrip } from './shared/defaults';
 import { scores } from './scores/scoring';
-import { loadTrip, saveCellarWine, saveEvent, saveFacts, saveGuess, saveTasting, saveWine } from './data/sharedTrip';
+import { loadTrip, saveCellarWine, saveEvent, saveFacts, saveGuess, saveProfile, saveTasting, saveWine } from './data/sharedTrip';
 import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts } from './shared/types';
 import type { PhotoVersions, ProfilePhotoPurpose } from './profiles/memberPhotos';
 import { Profiles } from './profiles/Profiles';
@@ -89,6 +89,6 @@ export default function App() {
   {tab === 'wines' && <WinesPage currentEvent={currentEvent} currentActivities={currentActivities} currentWines={currentWines} trip={trip} setEventForm={setEventForm} setWineForm={setWineForm} setActiveEventId={setActiveEventId} setSelectedWine={setSelectedWine} navigate={navigate} />}
   {tab === 'cellar' && <CellarPage currentCellar={currentCellar} setCellarForm={setCellarForm} />}
   {tab === 'scores' && <ScoresPage ranking={ranking} member={member} photoVersions={photoVersions} />}
-  {tab === 'profiles' && <Profiles current={member} onSwitch={() => setMember(null)} photoVersions={photoVersions} onPhotoUpdated={updatePhotoVersion} />}
+  {tab === 'profiles' && <Profiles current={member} profiles={trip.profiles} onSave={(profile, previous) => saveShared(() => saveProfile(profile, previous))} onSwitch={() => setMember(null)} photoVersions={photoVersions} onPhotoUpdated={updatePhotoVersion} />}
   </>}</main><BottomNav tab={tab} navigate={navigate} /></div>;
 }

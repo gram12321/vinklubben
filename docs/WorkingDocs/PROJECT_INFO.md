@@ -4,7 +4,7 @@ This page inventories the current checkout. Product direction belongs in [design
 
 ## Repository status
 
-The repository contains a Vite React/TypeScript prototype. Source is in `src/`; Vite configuration is in `vite.config.ts`. Shared events, activities, wines (including images), guesses, tastings and cellar entries are stored in Supabase. Aarhus data is read from shared records; the app no longer seeds a hard-coded itinerary at startup. Member selection is kept in browser localStorage. The app uses separate round 1 identification photos and round 2 in-app avatars, with member-uploaded replacements stored in a public Supabase Storage bucket when the Storage SQL has been applied. The home page uses the shared group photo.
+The repository contains a Vite React/TypeScript prototype. Source is in `src/`; Vite configuration is in `vite.config.ts`. Shared events, activities, wines (including images), guesses, tastings, cellar entries and member profiles are stored in Supabase. Aarhus data is read from shared records; the app no longer seeds a hard-coded itinerary at startup. Member selection is kept in browser localStorage. The app uses separate round 1 identification photos and round 2 in-app avatars, with member-uploaded replacements stored in a public Supabase Storage bucket when the Storage SQL has been applied. The home page uses the shared group photo.
 
 The project uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env.local`. Restart Vite after changing them. The database setup is recorded in [schema.sql](../../supabase/schema.sql). It uses the publishable key and intentionally permits anonymous reads and writes: choosing a member is not authentication and anyone with the public API details can read or modify shared data. The access token remains server-side only and is not required by the app.
 
@@ -17,6 +17,10 @@ The default member portraits and home-page group photo are optimized build asset
 ## Event and cellar data
 
 The shared record model supports multiple events, event-linked activities and wines, and club cellar entries. Records use the current event, activity, wine, guess, tasting, and cellar shapes directly. The SQL setup in [schema.sql](../../supabase/schema.sql) can create or update the current table constraint and save function; it deletes retired `place` records and does not convert other old record data. The browser still uses the publishable key and the existing anonymous shared-write policy.
+
+## Member profiles
+
+The profile page provides one editable profile for each of the four configured members. Profiles include background, wine preferences, interests, stories, and any number of named taste charts using the wine sheet's characteristic and tasting-note scales. Gram's profile text is prefilled as an editable example; members add their own wine types and preferred characteristics and flavours. Profile records use `kind = 'profile'` in [schema.sql](../../supabase/schema.sql). Apply the updated SQL setup to the configured Supabase project before profile edits can be saved there. Like other shared records, profile records use anonymous shared read/write access and member selection is not authentication.
 
 ## Verified commands
 

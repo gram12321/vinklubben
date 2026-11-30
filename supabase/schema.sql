@@ -2,7 +2,7 @@
 -- Re-running drops retired place records but does not convert other record data.
 
 create table if not exists public.vinklubben_records (
-  kind text not null check (kind in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar')),
+  kind text not null check (kind in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar', 'profile')),
   id text not null check (length(id) between 1 and 200),
   data jsonb not null check (jsonb_typeof(data) = 'object'),
   primary key (kind, id)
@@ -16,7 +16,7 @@ where kind = 'place';
 
 alter table public.vinklubben_records
   add constraint vinklubben_records_kind_check
-  check (kind in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar'));
+  check (kind in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar', 'profile'));
 
 alter table public.vinklubben_records enable row level security;
 revoke all on public.vinklubben_records from anon, authenticated;
@@ -39,7 +39,7 @@ declare
   changed integer;
 begin
   if p_kind is null
-    or p_kind not in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar')
+    or p_kind not in ('event', 'activity', 'wine', 'guess', 'tasting', 'cellar', 'profile')
     or p_id is null
     or length(p_id) not between 1 and 200
     or p_data is null

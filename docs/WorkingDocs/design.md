@@ -16,7 +16,7 @@ Tonen er munter og uformel: hårde, platte jokes og kærlige stikpiller til hina
 - De seks smagskarakteristika vurderes på en skala fra 1 til 10. Smagsnoter vurderes også på styrke fra 1 til 10; 0 betyder, at noten ikke er valgt. Vinarket viser spiderweb-profiler for gennemsnittet af både noter og karakteristika.
 - En stilling viser medlemmernes samlede point.
 - Turens program dækker fredag 4. og lørdag 5. december 2026; søndag indgår ikke. Oplysningernes aftalestatus skal fremgå.
-- Medlemmernes vinprofiler er offentligt synlige i appen. Hvert medlem har ét billede til medlemsvalget (runde 1) og ét billede til avatarer i appen (runde 2); begge kan udskiftes separat fra profilsiden. Profilbilleder deles mellem enheder uden login eller adgangskontrol. Grams personlige vinprofil er udgangspunkt for den første profil.
+- Medlemmernes vinprofiler er offentligt synlige i appen og kan redigeres gennem en fælles profilskabelon. En profil kan rumme baggrund, vinkendskab, smagspræferencer, ting man sjældent vælger, nysgerrighed, vinhistorier og flere navngivne smagsdiagrammer. Diagrammer genbruger vinarkets smagskarakteristika og smagsnoter på skalaen 1–10, så flere forskellige stilarter kan beskrives hver for sig. Grams personlige vinprofil er udgangspunkt for den første profil. Hvert medlem har ét billede til medlemsvalget (runde 1) og ét billede til avatarer i appen (runde 2); begge kan udskiftes separat fra profilsiden. Profildata og billeder deles mellem enheder uden login eller adgangskontrol; medlemsvalg er ikke autentifikation.
 - Vinpræsentationen kan hente visuel inspiration i Winemaker04s vinark, karakteristika og smagshjul.
 
 ## Point

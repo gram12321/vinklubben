@@ -22,6 +22,24 @@ export type Tasting = {
   characteristics: Partial<Record<Characteristic, number>>;
 };
 
+export type WineProfile = {
+  member: Member;
+  name: string;
+  introduction: string;
+  background: string;
+  philosophy: string;
+  likes: string[];
+  dislikes: string[];
+  curiousAbout: string[];
+  stories: string[];
+  tasteProfiles: Array<{
+    id: string;
+    name: string;
+    characteristics: Partial<Record<Characteristic, number>>;
+    notes: Partial<Record<TastingNote, number>>;
+  }>;
+};
+
 export type Event = {
   id: string;
   name: string;
@@ -82,4 +100,5 @@ export type Trip = {
   activities: Activity[];
   wines: Wine[];
   cellar: CellarWine[];
+  profiles: WineProfile[];
 };

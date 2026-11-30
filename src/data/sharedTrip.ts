@@ -1,6 +1,6 @@
-import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts } from '../shared/types';
+import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts, WineProfile } from '../shared/types';
 
-type Kind = 'event' | 'activity' | 'wine' | 'guess' | 'tasting' | 'cellar';
+type Kind = 'event' | 'activity' | 'wine' | 'guess' | 'tasting' | 'cellar' | 'profile';
 type WineData = Omit<Wine, 'guesses' | 'tastings'>;
 type Contribution<T> = { wineId: string; member: Member; value: T };
 type RecordRow = { kind: Kind; id: string; data: unknown };
@@ -36,7 +36,8 @@ export async function loadTrip(): Promise<Trip> {
   }
   const events = rows.filter(row => row.kind === 'event').map(row => row.data as Event);
   const cellar = rows.filter(row => row.kind === 'cellar').map(row => row.data as CellarWine);
-  return { events, activities, wines, cellar };
+  const profiles = rows.filter(row => row.kind === 'profile').map(row => row.data as WineProfile);
+  return { events, activities, wines, cellar, profiles };
 }
 
 export function saveEvent(event: Event, previous?: Event): Promise<boolean> {
@@ -68,4 +69,8 @@ export function saveTasting(wine: Wine, member: Member, value: Tasting): Promise
 }
 export function saveCellarWine(wine: CellarWine, previous?: CellarWine): Promise<boolean> {
   return saveRecord('cellar', wine.id, wine, previous ?? null);
+}
+
+export function saveProfile(profile: WineProfile, previous?: WineProfile): Promise<boolean> {
+  return saveRecord('profile', profile.member, profile, previous ?? null);
 }
