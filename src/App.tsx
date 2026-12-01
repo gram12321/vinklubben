@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { members } from './shared/catalog';
 import { emptyTrip } from './shared/defaults';
-import { scores } from './scores/scoring';
+import { pointAwards, scores } from './scores/scoring';
 import { loadTrip, saveCellarWine, saveEvent, saveFacts, saveGuess, saveProfile, saveTasting, saveWine } from './data/sharedTrip';
 import type { Activity, Answers, CellarWine, Event, Member, Tasting, Trip, Wine, WineFacts } from './shared/types';
 import type { PhotoVersions, ProfilePhotoPurpose } from './profiles/memberPhotos';
@@ -76,6 +76,8 @@ export default function App() {
     (a.time || '99:99').localeCompare(b.time || '99:99'),
   );
   const ranking = members.map(name => ({ name, points: scores(trip)[name] })).sort((a, b) => b.points - a.points);
+  const awards = pointAwards(trip);
+  const [profileTarget, setProfileTarget] = useState<Member | null>(null);
   function updatePhotoVersion(photoMember: Member, purpose: ProfilePhotoPurpose, version: number) {
     setPhotoVersions(current => ({ ...current, [photoMember]: { ...current[photoMember], [purpose]: version } }));
   }
@@ -88,7 +90,7 @@ export default function App() {
   {tab === 'plan' && <PlanPage currentEvent={currentEvent} currentActivities={currentActivities} currentWines={currentWines} orderedActivities={orderedActivities} trip={trip} eventForm={eventForm} activityForm={activityForm} expandedActivities={expandedActivities} setEventForm={setEventForm} setActivityForm={setActivityForm} setActiveEventId={setActiveEventId} setSelectedWine={setSelectedWine} setTab={setTab} setExpandedActivities={setExpandedActivities} saveShared={saveShared} />}
   {tab === 'wines' && <WinesPage currentEvent={currentEvent} currentActivities={currentActivities} currentWines={currentWines} trip={trip} setEventForm={setEventForm} setWineForm={setWineForm} setActiveEventId={setActiveEventId} setSelectedWine={setSelectedWine} navigate={navigate} />}
   {tab === 'cellar' && <CellarPage currentCellar={currentCellar} wines={trip.wines} setCellarForm={setCellarForm} />}
-  {tab === 'scores' && <ScoresPage ranking={ranking} member={member} photoVersions={photoVersions} />}
-  {tab === 'profiles' && <Profiles current={member} profiles={trip.profiles} onSave={(profile, previous) => saveShared(() => saveProfile(profile, previous))} onSwitch={() => setMember(null)} photoVersions={photoVersions} onPhotoUpdated={updatePhotoVersion} />}
+  {tab === 'scores' && <ScoresPage ranking={ranking} member={member} photoVersions={photoVersions} awards={awards} onOpenProfile={target => { setProfileTarget(target); navigate('profiles'); }} />}
+  {tab === 'profiles' && <Profiles key={profileTarget ?? member} current={profileTarget ?? member} profiles={trip.profiles} onSave={(profile, previous) => saveShared(() => saveProfile(profile, previous))} onSwitch={() => setMember(null)} photoVersions={photoVersions} onPhotoUpdated={updatePhotoVersion} />}
   </>}</main><BottomNav tab={tab} navigate={navigate} /></div>;
 }
