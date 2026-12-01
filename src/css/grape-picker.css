@@ -1,0 +1,8 @@
+.grape-picker{position:relative}
+.form-stack .grape-field{min-width:0}
+.grape-options{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:320px;overflow-y:auto;padding:8px;background:#fff;border:1px solid #d9e0d5;border-radius:7px;box-shadow:0 8px 24px #25372b26;color:#304336}
+.grape-group+.grape-group{margin-top:7px;padding-top:7px;border-top:1px solid #e8ece5}
+.grape-group-title{display:block;padding:5px 8px;color:#758475;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.grape-options button{display:block;width:100%;min-height:36px;padding:7px 9px;border:0;border-radius:4px;background:transparent;color:#304336;text-align:left;font-size:.8rem}
+.grape-options button:hover,.grape-options button:focus-visible{background:#f0f2ec}
+.grape-empty{display:block;padding:7px 9px;color:#899587;font-size:.75rem;font-weight:400}

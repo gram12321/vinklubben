@@ -28,7 +28,8 @@ export function scores(trip: Trip): Record<Member, number> {
       for (const attempt of nearest) result[attempt.member] += (priceAttempts.length - 1) / nearest.length;
     }
     for (const characteristic of characteristics) {
-      const target = wine.facts.characteristics?.[characteristic];
+      const ratings = members.flatMap(member => { const rating = wine.tastings[member]?.characteristics?.[characteristic]; return typeof rating === 'number' ? [rating] : []; });
+      const target = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : undefined;
       const attempts = guesses.flatMap(({ member, guess }) => typeof guess.characteristics?.[characteristic] === 'number' ? [{ member, value: guess.characteristics[characteristic]! }] : []);
       if (attempts.length < 2 || typeof target !== 'number') continue;
       const correct = attempts.filter(attempt => attempt.value === target);

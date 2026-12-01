@@ -1,0 +1,10 @@
+.cellar-location{margin-top:16px;padding-top:13px;border-top:1px solid #e5e9df}
+.cellar-group-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:6px;background:#eef2e9;color:#405845;text-align:left}
+.cellar-group-toggle>span{width:15px;color:#70846d}
+.cellar-group-toggle>strong{flex:1;font-family:'DM Sans',sans-serif;font-size:.88rem}
+.cellar-group-toggle>small{color:#7b877b;font-size:.7rem;font-weight:400}
+.cellar-group-toggle:focus-visible{outline:3px solid #bd8d52;outline-offset:2px}
+.cellar-sublocation{margin:9px 0 14px;padding-left:12px;border-left:2px solid #e5e9df}
+.cellar-shelf-toggle{background:#f7f8f4}
+.cellar-card-main{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.cellar-wine-photo{width:62px;height:76px;flex:none;object-fit:cover;border-radius:5px;background:#edf0e9}
