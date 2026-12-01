@@ -97,6 +97,8 @@ export type CellarWine = {
   color?: WineType;
   quantity: number;
   location?: string;
+  sublocation?: string;
+  photo?: string;
   wantsTasting: boolean;
   notes?: string;
 };

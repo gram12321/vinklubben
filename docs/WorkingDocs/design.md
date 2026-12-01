@@ -39,6 +39,6 @@ Planen organiseres omkring flere events. Et event har navn og type, start- og sl
 
 Et programpunkt kaldes en **aktivitet** og har sin egen type, stednavn, adresse, dato og tidsrum, status, klubbens kontaktperson, stedets kontaktperson, korrespondancenoter og øvrige noter. Vinoplevelser og smagsvurderinger knyttes til den relevante aktivitet.
 
-Den delte vinkælder er fælles for klubben og uafhængig af et bestemt event. Hver post kan registrere antal flasker og fysisk placering samt separat angive, om klubben ønsker at smage vinen. En kældervin kan forbindes med en allerede registreret og bedømt vin.
+Den delte vinkælder er fælles for klubben og uafhængig af et bestemt event. Hver post kan registrere antal flasker, lokation, underlokation og et billede samt separat angive, om klubben ønsker at smage vinen. Oversigten over flasker på lager grupperes efter lokation og underlokation; grupperne kan foldes ud og sammen, og starter sammenfoldet. Formularen foreslår placeringer, der allerede er i brug. En kældervin kan forbindes med en allerede registreret og bedømt vin.
 
 Alle fire klubmedlemmer kan oprette events og redigere fælles oplysninger. Medlemsvalg er fortsat ikke autentifikation eller adgangskontrol. Korrespondance gemmes som tekstnoter; filvedhæftninger er ikke en del af denne beslutning.

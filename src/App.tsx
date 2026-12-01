@@ -87,7 +87,7 @@ export default function App() {
   {tab === 'home' && <HomePage member={member} nextEvent={nextEvent} currentEvent={currentEvent} currentWines={currentWines} openNextEvent={openNextEvent} navigate={navigate} />}
   {tab === 'plan' && <PlanPage currentEvent={currentEvent} currentActivities={currentActivities} currentWines={currentWines} orderedActivities={orderedActivities} trip={trip} eventForm={eventForm} activityForm={activityForm} expandedActivities={expandedActivities} setEventForm={setEventForm} setActivityForm={setActivityForm} setActiveEventId={setActiveEventId} setSelectedWine={setSelectedWine} setTab={setTab} setExpandedActivities={setExpandedActivities} saveShared={saveShared} />}
   {tab === 'wines' && <WinesPage currentEvent={currentEvent} currentActivities={currentActivities} currentWines={currentWines} trip={trip} setEventForm={setEventForm} setWineForm={setWineForm} setActiveEventId={setActiveEventId} setSelectedWine={setSelectedWine} navigate={navigate} />}
-  {tab === 'cellar' && <CellarPage currentCellar={currentCellar} setCellarForm={setCellarForm} />}
+  {tab === 'cellar' && <CellarPage currentCellar={currentCellar} wines={trip.wines} setCellarForm={setCellarForm} />}
   {tab === 'scores' && <ScoresPage ranking={ranking} member={member} photoVersions={photoVersions} />}
   {tab === 'profiles' && <Profiles current={member} profiles={trip.profiles} onSave={(profile, previous) => saveShared(() => saveProfile(profile, previous))} onSwitch={() => setMember(null)} photoVersions={photoVersions} onPhotoUpdated={updatePhotoVersion} />}
   </>}</main><BottomNav tab={tab} navigate={navigate} /></div>;
