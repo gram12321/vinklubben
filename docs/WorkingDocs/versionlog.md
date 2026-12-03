@@ -35,8 +35,19 @@ Keep a short single-commit entry to a few lines. Omit empty Notes sections.
 
 ---
 
-The entries below were backfilled from version-labeled commits and reviewed diffs through 2026-12-03. No Git tags were present at that review, so these labels are commit labels rather than verified public releases.
+The earlier history was backfilled through 0.0012; the committed 0.00014 documentation update was added afterward. No Git tags were present at review, so these labels are commit labels rather than verified public releases.
 
+## Version 0.00014 — Documentation boundaries and status refresh
+**Date:** 2026-12-03 | **Commit(s):** c0bfb0f515ce009437c29006e7409ee9996547e9 | **Diff:** 12 files, +378/-144 lines
+
+### Summary
+- Reconciled the project guides and status docs with the current app and its anonymous shared-data model.
+- Defined document ownership and evidence rules, restored version-log instructions, and backfilled earlier versioned commits.
+
+### Changes
+- AGENTS.md, readme.md, skills/vinklubben-project/SKILL.md, and the documentation-maintenance skill — aligned agent entry points and project model.
+- docs/WorkingDocs/design.md, PROJECT_INFO.md, CONTEXT.md, documentation-workflow.md, cleanup-review-prompt.md, and versionlog.md — separated product decisions, implementation facts, vocabulary, and committed history.
+- docs/Vinklub_Aarhus_4-6_december_2026.md and docs/Personlig_vinprofil.md — clarified that these are time-bound or personal references, not app authority.
 ## Version 0.0012 — Compact plan display
 **Date:** 2026-12-03 | **Commit(s):** a303ee432fd53636a2e66898ee1c7e3a52667c69 | **Diff:** 2 files, +3/-3 lines
 
