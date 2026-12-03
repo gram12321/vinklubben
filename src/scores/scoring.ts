@@ -1,5 +1,5 @@
-import { characteristics, members } from '../shared/catalog';
-import type { Answers, Member, TastingNote, Trip } from '../shared/types';
+import { characteristics, members, notes } from '../shared/catalog';
+import type { Answers, Member, Trip } from '../shared/types';
 
 export function scores(trip: Trip): Record<Member, number> {
   const result = Object.fromEntries(members.map(member => [member, 0])) as Record<Member, number>;
@@ -48,15 +48,27 @@ export function pointAwards(trip: Trip): PointAward[] {
       for (const item of nearest) add(item.member, wine.name, 'Pris', (prices.length - 1) / nearest.length);
     }
     for (const characteristic of characteristics) {
-      const ratings = members.flatMap(member => { const rating = wine.tastings[member]?.characteristics?.[characteristic]; return typeof rating === 'number' ? [rating] : []; });
-      const target = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : undefined;
       const attempts = guesses.flatMap(({ member, guess }) => typeof guess.characteristics?.[characteristic] === 'number' ? [{ member, value: guess.characteristics[characteristic]! }] : []);
-      const correct = attempts.filter(item => item.value === target);
-      if (attempts.length >= 2 && typeof target === 'number') for (const item of correct) add(item.member, wine.name, characteristic, (attempts.length - 1) / correct.length);
+      if (attempts.length >= 3) {
+        const average = attempts.reduce((sum, item) => sum + item.value, 0) / attempts.length;
+        const furthest = Math.max(...attempts.map(item => Math.abs(item.value - average)));
+        for (const item of attempts) {
+          const points = furthest - Math.abs(item.value - average);
+          if (points > 0) add(item.member, wine.name, characteristic, points);
+        }
+      }
     }
     const tastings = members.flatMap(member => wine.tastings[member] ? [{ member, tasting: wine.tastings[member]! }] : []);
-    for (const { member, tasting } of tastings) for (const note of Object.keys(tasting.notes) as TastingNote[]) {
-      if (tastings.filter(other => other.member !== member && typeof other.tasting.notes[note] === 'number').length >= 2) add(member, wine.name, note, 1);
+    for (const note of notes) {
+      const attempts = tastings.flatMap(({ member, tasting }) => typeof tasting.notes[note] === 'number' ? [{ member, value: tasting.notes[note]! }] : []);
+      if (attempts.length < 2) continue;
+      const average = attempts.reduce((sum, item) => sum + item.value, 0) / attempts.length;
+      const unanimousRating = attempts.every(item => item.value === attempts[0].value);
+      const furthest = Math.max(...attempts.map(item => Math.abs(item.value - average)));
+      for (const item of attempts) {
+        const distancePoints = unanimousRating ? 5 : attempts.length >= 3 ? furthest - Math.abs(item.value - average) : 0;
+        add(item.member, wine.name, note, 1 + distancePoints);
+      }
     }
   }
   return awards;
