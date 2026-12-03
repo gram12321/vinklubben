@@ -6,7 +6,7 @@ function ClubPhoto() {
   return <>
     <button type="button" className="home-hero-photo" aria-label="Vis f?llesbilledet i fuldsk?rm" onClick={() => dialogRef.current?.showModal()}><img src={clubPhoto} alt="" /></button>
     <dialog ref={dialogRef} className="club-photo-dialog" aria-label="Vinklubbens f?llesbillede" onClick={event => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}>
-      <button type="button" className="club-photo-close" aria-label="Luk fuldsk?rm" onClick={() => dialogRef.current?.close()}>?</button>
+      <button type="button" className="club-photo-close" aria-label="Luk fuldsk?rm" onClick={() => dialogRef.current?.close()}>×</button>
       <img src={clubPhoto} alt="De fire medlemmer samlet i vink?lderen." />
     </dialog>
   </>;

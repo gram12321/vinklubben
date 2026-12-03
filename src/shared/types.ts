@@ -74,6 +74,7 @@ export type WineFacts = Answers & { color?: WineType };
 export type Wine = {
   id: string;
   createdAt?: string;
+  createdBy?: Member;
   eventId: string;
   activityId: string;
   name: string;

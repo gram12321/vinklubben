@@ -69,3 +69,46 @@ revoke all on function public.vinklubben_save_record(text, text, jsonb, jsonb)
   from public, anon, authenticated;
 grant execute on function public.vinklubben_save_record(text, text, jsonb, jsonb)
   to anon, authenticated;
+
+create or replace function public.vinklubben_delete_wine(p_id text, p_member text, p_expected jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_data jsonb;
+begin
+  if p_id is null or length(p_id) not between 1 and 200
+    or p_member is null
+    or p_member not in ('Lars', 'Jonathan', 'Steffensen', 'Gram')
+    or p_expected is null or jsonb_typeof(p_expected) <> 'object'
+  then
+    raise exception 'Invalid wine deletion';
+  end if;
+
+  select data into current_data
+  from public.vinklubben_records
+  where kind = 'wine' and id = p_id
+  for update;
+
+  if not found or current_data <> p_expected
+    or (nullif(current_data->>'createdBy', '') is not null and current_data->>'createdBy' <> p_member)
+  then
+    return false;
+  end if;
+
+  delete from public.vinklubben_records
+  where kind in ('guess', 'tasting') and data->>'wineId' = p_id;
+
+  delete from public.vinklubben_records
+  where kind = 'wine' and id = p_id;
+
+  return true;
+end;
+$$;
+
+revoke all on function public.vinklubben_delete_wine(text, text, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.vinklubben_delete_wine(text, text, jsonb)
+  to anon, authenticated;

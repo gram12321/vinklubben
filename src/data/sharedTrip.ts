@@ -54,6 +54,13 @@ function wineData(wine: Wine): WineData {
 export function saveWine(wine: Wine, previous?: Wine): Promise<boolean> {
   return saveRecord('wine', wine.id, wineData(wine), previous ? wineData(previous) : null);
 }
+export async function deleteWine(wine: Wine, member: Member): Promise<boolean> {
+  const response = await request('rpc/vinklubben_delete_wine', {
+    method: 'POST',
+    body: JSON.stringify({ p_id: wine.id, p_member: member, p_expected: wineData(wine) }),
+  });
+  return await response.json() as boolean;
+}
 export function saveFacts(wine: Wine, facts: WineFacts): Promise<boolean> {
   return saveRecord('wine', wine.id, { ...wineData(wine), facts }, wineData(wine));
 }
