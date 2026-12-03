@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { characteristics, members, noteGroups } from '../shared/catalog';
 import { blankAnswers, blankFacts } from '../shared/defaults';
@@ -11,7 +11,7 @@ function guessSummary(guess: Answers): string {
   const fields = [['grape', 'Drue'], ['country', 'Land'], ['region', 'Region'], ['producer', 'Producent'], ['vintage', 'Årgang'], ['oakMonths', 'Fadlagring']] as const;
   return [...fields.flatMap(([key, label]) => guess[key] ? [`${label}: ${guess[key]}${key === 'oakMonths' ? ' mdr.' : ''}`] : []), ...(guess.price ? [`Pris: ${guess.price} kr.`] : []), ...Object.entries(guess.characteristics ?? {}).map(([name, rating]) => `${name}: ${rating}/10`)].join(' · ');
 }
-export function WineForm({ activities, events, eventId: initialEventId, wines, cellar, wine, member, onSave, onCancel }: { activities: Activity[]; events: Event[]; eventId: string; wines: Wine[]; cellar: CellarWine[]; wine?: Wine; member: Member; onSave: (wine: Wine) => void; onCancel: () => void }) {
+export function WineForm({ activities, events, eventId: initialEventId, wines, cellar, wine, initialPhoto, member, onSave, onCancel }: { initialPhoto?: File | null; activities: Activity[]; events: Event[]; eventId: string; wines: Wine[]; cellar: CellarWine[]; wine?: Wine; member: Member; onSave: (wine: Wine) => void; onCancel: () => void }) {
   const [wineId] = useState(() => wine?.id ?? id());
   const [name, setName] = useState(wine?.name ?? '');
   const [eventId, setEventId] = useState(wine?.eventId ?? initialEventId);
@@ -21,6 +21,7 @@ export function WineForm({ activities, events, eventId: initialEventId, wines, c
   const [blind, setBlind] = useState(wine?.blind ?? false);
   const [facts, setFacts] = useState<WineFacts>({ ...blankFacts(), ...wine?.facts });
   const [photoError, setPhotoError] = useState('');
+  useEffect(() => { if (initialPhoto) loadPhoto(initialPhoto); }, [initialPhoto]);
   function loadPhoto(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setPhotoError('Vælg et billede.'); return; }
