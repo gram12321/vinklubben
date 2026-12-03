@@ -33,13 +33,13 @@ export function pointAwards(trip: Trip): PointAward[] {
   const parseNumber = (value: string | undefined) => { if (!value?.trim()) return null; const parsed = Number(value.replace(',', '.')); return Number.isFinite(parsed) ? parsed : null; };
   for (const wine of trip.wines) {
     const guesses = members.flatMap(member => wine.guesses[member] ? [{ member, guess: wine.guesses[member]! }] : []);
-    const fields: Array<keyof Omit<Answers, 'characteristics' | 'price'>> = ['grape', 'country', 'region', 'producer', 'vintage', 'oakMonths'];
+    const fields: Array<keyof Omit<Answers, 'characteristics' | 'price'>> = ['color', 'grape', 'country', 'region', 'producer', 'vintage', 'oakMonths'];
     const scoreText = (field: typeof fields[number], label: string) => {
       const attempts = guesses.filter(({ guess }) => norm(guess[field]));
       const correct = attempts.filter(({ guess }) => norm(guess[field]) === norm(wine.facts[field]));
       if (attempts.length >= 2 && norm(wine.facts[field]) && correct.length) for (const item of correct) add(item.member, wine.name, label, (attempts.length - 1) / correct.length);
     };
-    for (const field of fields) scoreText(field, ({ grape: 'Drue', country: 'Land', region: 'Region', producer: 'Producent', vintage: 'Årgang', oakMonths: 'Fadlagring' })[field]);
+    for (const field of fields) scoreText(field, ({ color: 'Type', grape: 'Drue', country: 'Land', region: 'Region', producer: 'Producent', vintage: 'Årgang', oakMonths: 'Fadlagring' })[field]);
     const prices = guesses.flatMap(({ member, guess }) => { const value = parseNumber(guess.price); return value === null ? [] : [{ member, value }]; });
     const actualPrice = parseNumber(wine.facts.price);
     if (prices.length >= 2 && actualPrice !== null) {

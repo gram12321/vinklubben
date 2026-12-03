@@ -10,6 +10,7 @@ export type Answers = {
   grape: string;
   country: string;
   price: string;
+  color?: WineType;
   region?: string;
   producer?: string;
   vintage?: string;
