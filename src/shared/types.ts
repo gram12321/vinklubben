@@ -63,6 +63,8 @@ export type Activity = {
   time: string;
   endTime?: string;
   status?: ActivityStatus;
+  pointGiving?: boolean;
+  pointPlaces?: Partial<Record<Member, 1 | 2 | 3 | 4>>;
   address?: string;
   description: string;
   ourContact?: string;
