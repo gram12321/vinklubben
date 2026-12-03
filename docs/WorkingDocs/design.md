@@ -39,6 +39,8 @@ Planen organiseres omkring flere events. Et event har navn og type, start- og sl
 
 Et programpunkt kaldes en **aktivitet** og har sin egen type, stednavn, adresse, dato og tidsrum, status, klubbens kontaktperson, stedets kontaktperson, korrespondancenoter og øvrige noter. Vinoplevelser og smagsvurderinger knyttes til den relevante aktivitet.
 
+En aktivitet kan markeres som pointgivende ved oprettelse eller redigering. Medlemmerne kan dele en placering; de deler da pointene for de besatte placeringer. To medlemmer på 1. plads deler eksempelvis 15 point, og to på 2. plads deler 8 point. En delt placering optager de efterfølgende pladser, så næste placering efter delt 1. plads er 3. plads. Pointfordelingen er fast: 10, 5, 3 og 1 point.
+
 Den delte vinkælder er fælles for klubben og uafhængig af et bestemt event. Hver post kan registrere antal flasker, lokation, underlokation og et billede samt separat angive, om klubben ønsker at smage vinen. Oversigten over flasker på lager grupperes efter lokation og underlokation; grupperne kan foldes ud og sammen, og starter sammenfoldet. Formularen foreslår placeringer, der allerede er i brug. En kældervin kan forbindes med en allerede registreret og bedømt vin.
 
 Alle fire klubmedlemmer kan oprette events og redigere fælles oplysninger. Medlemsvalg er fortsat ikke autentifikation eller adgangskontrol. Korrespondance gemmes som tekstnoter; filvedhæftninger er ikke en del af denne beslutning.

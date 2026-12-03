@@ -12,6 +12,23 @@ export type PointAward = { member: Member; wine: string; category: string; point
 export function pointAwards(trip: Trip): PointAward[] {
   const awards: PointAward[] = [];
   const add = (member: Member, wine: string, category: string, points: number) => awards.push({ member, wine, category, points });
+  const placePoints = [10, 5, 3, 1] as const;
+  for (const activity of trip.activities) {
+    if (!activity.pointGiving) continue;
+    const groups = new Map<number, Member[]>();
+    for (const member of members) {
+      const place = activity.pointPlaces?.[member];
+      if (typeof place === 'number' && Number.isInteger(place) && place >= 1 && place <= 4) groups.set(place, [...(groups.get(place) ?? []), member]);
+    }
+    let nextPlace = 1;
+    for (const [place, tiedMembers] of [...groups].sort(([a], [b]) => a - b)) {
+      const rankedPlace = Math.max(place, nextPlace);
+      const sharedPoints = placePoints.slice(rankedPlace - 1, rankedPlace - 1 + tiedMembers.length).reduce((total, points) => total + points, 0) / tiedMembers.length;
+      const category = `${rankedPlace}. plads${tiedMembers.length > 1 ? ' (delt)' : ''}`;
+      for (const member of tiedMembers) add(member, activity.name, category, sharedPoints);
+      nextPlace = rankedPlace + tiedMembers.length;
+    }
+  }
   const norm = (value: string | undefined) => value?.trim().toLocaleLowerCase('da-DK') ?? '';
   const parseNumber = (value: string | undefined) => { if (!value?.trim()) return null; const parsed = Number(value.replace(',', '.')); return Number.isFinite(parsed) ? parsed : null; };
   for (const wine of trip.wines) {
