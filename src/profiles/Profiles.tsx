@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { characteristics, members, notes } from '../shared/catalog';
+import { characteristics, members, noteGroups, notes } from '../shared/catalog';
 import { MemberAvatar } from '../ui/MemberAvatar';
 import { EditButton } from '../ui/EditButton';
 import { uploadMemberPhoto } from './memberPhotos';
@@ -57,7 +57,10 @@ function ProfileList({ title, items, onEdit }: { title: string; items: string[];
 }
 
 function TasteCard({ item, editing, onChange, onEditPreferences, onEmptyClick }: { item: WineProfile['tasteProfiles'][number]; editing: boolean; onChange: (next: WineProfile['tasteProfiles'][number]) => void; onEditPreferences?: () => void; onEmptyClick?: () => void }) {
-  const chart = (title: string, labels: readonly (Characteristic | TastingNote)[], ratings: Partial<Record<Characteristic | TastingNote, number>>, key: 'characteristics' | 'notes') => <div className={`profile-taste-chart ${key}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><Radar labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} onEmptyClick={onEmptyClick} />{editing && <div className="profile-rating-inputs">{labels.map(label => <label key={label}>{label}<select aria-label={`${item.name}: ${label}`} value={ratings[label] ?? ''} onChange={event => onChange({ ...item, [key]: { ...ratings, [label]: event.target.value ? Number(event.target.value) : undefined } })}><option value="">—</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>)}</div>}</div>;
+  const chart = (title: string, labels: readonly (Characteristic | TastingNote)[], ratings: Partial<Record<Characteristic | TastingNote, number>>, key: 'characteristics' | 'notes') => {
+    const input = (label: Characteristic | TastingNote) => <label key={label}>{label}<select aria-label={`${item.name}: ${label}`} value={ratings[label] ?? ''} onChange={event => onChange({ ...item, [key]: { ...ratings, [label]: event.target.value ? Number(event.target.value) : undefined } })}><option value="">—</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>;
+    return <div className={`profile-taste-chart ${key}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><Radar labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} onEmptyClick={onEmptyClick} />{editing && <div className="profile-rating-inputs">{key === 'notes' ? noteGroups.map(origin => <section className="profile-note-origin" key={origin.origin}><strong>{origin.origin}</strong>{origin.families.map(family => <details key={family.name}><summary>{family.name}</summary>{family.notes.map(input)}</details>)}</section>) : labels.map(input)}</div>}</div>;
+  };
   return <article className="panel profile-taste-card"><h3>{item.name}</h3><div className="profile-taste-grid">{chart('Foretrukne karakteristika', characteristics, item.characteristics, 'characteristics')}{chart('Foretrukne smagsnoter', notes, item.notes, 'notes')}</div></article>;
 }
 

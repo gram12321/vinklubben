@@ -1,8 +1,9 @@
-import type { characteristics, members, notes, wineTypes } from './catalog';
+import { noteGroups } from './catalog';
+import type { characteristics, members, wineTypes } from './catalog';
 
 export type Member = typeof members[number];
 export type Characteristic = typeof characteristics[number];
-export type TastingNote = typeof notes[number];
+export type TastingNote = (typeof noteGroups)[number]['families'][number]['notes'][number];
 export type WineType = typeof wineTypes[number];
 
 export type Answers = {
