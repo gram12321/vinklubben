@@ -79,7 +79,9 @@ export type Wine = {
   eventId: string;
   activityId: string;
   name: string;
+  description?: string;
   photo: string;
+  blind?: boolean;
   facts: WineFacts;
   guesses: Partial<Record<Member, Answers>>;
   tastings: Partial<Record<Member, Tasting>>;

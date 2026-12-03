@@ -11,3 +11,4 @@
 .event-switch label{display:grid;gap:4px;font-size:.7rem;font-weight:700;color:#425447}
 .event-switch select{min-width:190px;min-height:36px;border:1px solid #d9e0d5;border-radius:5px;background:#fff;padding:6px 30px 6px 10px;color:#304336;font-size:.78rem}
 @media(max-width:680px){.wine-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:10px}.wine-filters .wine-price-filter{grid-column:span 2}.event-switch{margin:-8px 0 12px}.event-switch select{min-width:0;max-width:min(75vw,280px)}}
+.wine-card-description{margin:0;color:#7b877b;font-size:.82rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
