@@ -1,16 +1,22 @@
-﻿# Shared Context
+# Shared Context
 
-This glossary records agreed Vinklubben terms. Product decisions are in [design.md](design.md); verified repository facts are in [PROJECT_INFO.md](PROJECT_INFO.md).
+This glossary records stable Vinklubben terms. Product direction and open choices are in [design.md](design.md); current implementation facts are in [PROJECT_INFO.md](PROJECT_INFO.md).
 
 | Term | Meaning |
 |---|---|
-| Vinklubben | The four-member wine club and this trip companion site. |
-| Wine experience | A member's record or recollection of a wine tasted during the trip; exact fields and sharing behavior remain to be decided. |
-| Tasting | A shared or individual wine-tasting entry; its final format is open. |
-| Trip plan | The itinerary or agenda members use during the trip. |
-| Event | A shared occasion with a type, date range, time range, participants, and its own activities. |
-| Activity | A typed item in an event plan, such as a visit, tasting, meal, or break. |
-| Shared cellar | The club-wide list of wines in stock or requested for a future club tasting. Stock and tasting intent are independent. |
-| Price guess | A member's estimate of a wine's price; scoring and reveal rules remain open. |
+| Member selection | Choosing one of the four members in the browser. It selects whose guesses/profile are being edited, but does not authenticate the person or restrict access. |
+| Event | A shared occasion with a type, date range, optional time range, participants, and related activities. |
+| Activity | A dated or timed item within an event, such as a visit, tasting, meal, or break. An activity may give ranking points. |
+| Wine facts | Shared information treated as the answer for a wine. |
+| Guess | A member's separate estimate of wine facts or price. A guess is not a wine fact. |
+| Tasting | A member's ratings, selected tasting notes, and comment about a wine. |
+| Characteristic | One of the structured wine dimensions rated numerically in a tasting and optionally guessed. |
+| Tasting note | A selected flavor or aroma note. Its intensity is separate from whether it was selected. |
+| Blind wine | A wine marked as blind for the app's wine presentation. Exact reveal behavior remains a product choice. |
+| Point-giving activity | An activity whose member places contribute to the standings. Current awards are described in [PROJECT_INFO.md](PROJECT_INFO.md). |
+| Shared cellar | The club-wide list of wines in stock or requested for a future club tasting. Stock quantity and tasting intent are independent. |
+| Wine profile | A member's background and preferences, optionally described through multiple named taste charts. |
+| Trip plan | The events and activities currently saved in the shared app data. A dated trip-planning document is a separate reference, not the live plan. |
+| Price guess | A member's numeric estimate of a wine's price. Current scoring behavior is documented in [PROJECT_INFO.md](PROJECT_INFO.md). |
 
-Do not treat a proposal, example, or inherited note as an approved product term or implemented feature.
+Do not treat examples, proposals, personal reference documents, or code behavior as new product decisions without checking their owner and status.

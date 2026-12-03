@@ -2,8 +2,7 @@
 
 **Udarbejdet 29. november 2026**
 
-Dette dokument samler den viden, der er kommet frem om Kristians forhold til vin: erfaring, konkrete smagspræferencer, geografiske interesser, særlige flasker og oplevelser samt spørgsmål om kvalitet og værdi. Det er et personligt opslagsdokument, ikke et vinkatalog, et websitebrief eller et samtaletranskript. Det bygger på det tidligere omfattende Vinatlas-referat og kendte oplysninger fra vinsamtalen. Erindringer, fortolkninger og endnu uprøvede forslag skal læses som sådanne; dokumentet er ikke en uafhængig verificering af producenter, priser eller historiske citater.
-
+Dette er en personlig reference om Kristians vinbaggrund og præferencer. Den er ikke en produktspecifikation for Vinklubben, en beskrivelse af appens adfærd, et vinkatalog eller en uafhængigt verificeret kilde om producenter, priser eller historiske citater. Den må ikke bruges til at udlede krav eller præferencer for de øvrige medlemmer. Erindringer, fortolkninger og uprøvede forslag skal forblive tydeligt markeret og kvalificeret.
 ## Kort karakteristik
 
 Den mest dækkende karakteristik er en erfaren, nysgerrig vindrikker med en bredere smag, end en enkelt stilbetegnelse kan indfange. Både Beaujolais Nouveau og kraftig Rhône-rødvin kan høre til favoritterne. Tør Riesling, Grüner Veltliner og Chenin Blanc er centrale hvide præferencer, men dessertvin er en selvstændig og vigtig kategori. En sydafrikansk sødvin kan være den største personlige favorit, selv om europæisk vin generelt foretrækkes.

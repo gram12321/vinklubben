@@ -1,29 +1,32 @@
-﻿# Vinklubben Agent Instructions
+# Vinklubben Agent Instructions
 
 This is the canonical project authority for the Vinklubben trip site.
 
 ## Agent workflow
 
-Start repository work with [the Vinklubben project router](skills/vinklubben-project/SKILL.md). Use [small-steps](skills/toolsskills/small-steps/SKILL.md) by default; choose a specialist skill only when the task clearly calls for it.
+Start repository work with the [Vinklubben project router](skills/vinklubben-project/SKILL.md). Use [small-steps](skills/toolsskills/small-steps/SKILL.md) by default; choose a specialist skill when the task clearly calls for it.
 
 ## Lightweight AI check
 
 Start user-facing repository work with one concise line:
 
-`AI check: <1-5> — <brief reason>`
+AI check: <1-5> — <brief reason>
 
 Use the number to communicate scope and uncertainty, not confidence or effort. Follow with a concise plan, expected skills/tools, and whether this is research/design without edits or work requiring current project context.
 
-## Project direction
+## Project direction and current model
 
-- Vinklubben is a mobile-friendly site for four club members to use during a shared trip.
-- The intended experience includes sharing wine experiences and tastings, viewing the trip plan/agenda, and guessing wine prices. Treat these as goals, not implemented features.
-- The intended stack is React and TypeScript. Tailwind CSS is optional. Supabase is a possible database if a concrete need is established; it is not yet an approved or implemented dependency.
-- Keep phone use central while ensuring shared trip information works for all four members. Product decisions such as access, identity, persistence, editing rights, and offline behavior remain open until confirmed.
-- Do not add accounts, access controls, a database, deployment, or other external services by assumption. Ask when a concrete choice materially affects user data or access; otherwise proceed with reversible local work.
-- Keep UI, domain behavior, and external data access separated when the implementation warrants it. Do not invent architecture before inspecting the actual scaffold.
-- Never commit, merge, push, publish, or deploy without a direct human request. Do not launch a development server or run broad verification unless explicitly requested or clearly required. Prefer focused checks and report only checks actually run.
+- Vinklubben is a phone-first trip companion for four members. The intended experience includes trip planning, shared wine experiences and tastings, member profiles, and friendly price guessing.
+- The current application is a React and TypeScript Vite app. Supabase is already used for shared trip records and profile photos; do not describe it as a future candidate.
+- Current shared records use anonymous public read/write access. Choosing a member in the browser is not authentication or an access boundary. Do not add login, private access controls, or another data service by assumption.
+- Keep phone use central. Current access, sharing, and offline behavior are documented in [project information](docs/WorkingDocs/PROJECT_INFO.md); product direction and unresolved choices belong in [design](docs/WorkingDocs/design.md).
+- Inspect current source and SQL before making implementation claims or changing data behavior. A design statement or trip-planning document does not prove what the app implements.
+- Do not expose server-only credentials in browser code or VITE_ variables.
 
-## Documentation
+## Documentation boundaries
 
-Read the smallest relevant context from [readme.md](readme.md) and [docs/WorkingDocs/](docs/WorkingDocs/). The [documentation workflow](docs/WorkingDocs/documentation-workflow.md) assigns fact ownership. Distinguish approved decisions, open questions, plans, and implementation evidence.
+Read the [documentation workflow](docs/WorkingDocs/documentation-workflow.md) before broad documentation changes. Put each fact in its owning document and link to it elsewhere. Keep confirmed decisions, open questions, plans, current implementation evidence, vocabulary, and committed history distinct.
+
+## Repository operations
+
+Never commit, merge, push, publish, or deploy without a direct human request. Do not launch a development server or run broad verification unless explicitly requested or clearly required. Prefer focused checks and report only checks actually run.

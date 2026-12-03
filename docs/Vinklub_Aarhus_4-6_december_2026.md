@@ -3,7 +3,7 @@
 **Fredag 4. – søndag 6. december 2026 · Aarhus · Fire venner**  
 **Status pr. søndag 29. november 2026**
 
-Dette er et samlet referat af planlægningen, de oprindelige idéer, de efterfølgende ændringer og de valg, der endnu ikke er truffet. Det bygger på samtalen om turen, tidligere samtalereferat og en ny gennemgang af relevante mails og Google Kalender den 29. november. Det er ikke en ny anbefalingsliste eller et ordret transkript.
+Dette er et dateret referat af planlægningen, de oprindelige idéer, de efterfølgende ændringer og de valg, der endnu ikke er truffet. Det bygger på samtalen om turen, tidligere samtalereferat og en gennemgang af relevante mails og Google Kalender den 29. november. Det er ikke appens live-program, en ny anbefalingsliste eller et ordret transkript. Kontrollér aftaler og åbne punkter, før oplysningerne bruges til handling.
 
 ## 1. Programmet i korte træk
 
@@ -220,7 +220,7 @@ Der er ingen udestående opgave med at få flyttet Klassisk 65 til lørdag. Den 
 
 Weekendplanlægningen var udgangspunktet for den længere samtale om vin, der senere førte til idéen om Vinatlas. Den praktiske idé om Din Vinbar – at kombinere gode vine, faglig nysgerrighed og uformelt gætteri – er et godt eksempel på, hvordan gruppens vininteresse kan bruges socialt. Samtalen udviklede sig derefter til brugerens egen vinprofil, erfaringerne fra BAReVIN, mindre kendte vinområder og diskussioner om vinkvalitet, kunst og AI's forhold til vin.
 
-De emner er beskrevet i det særskilte dokument `Vinatlas_samtalereferat.md`. Den senere idé om en vinkasse på 12 flasker til omkring 2.000 kr. var en separat udforskning af brugerens vinpræferencer, ikke en besluttet del af weekendens program eller et budget for Din Vinbar. Vinkassen blev foreløbigt lagt til side.
+Den senere idé om en vinkasse på 12 flasker til omkring 2.000 kr. var en separat udforskning af brugerens vinpræferencer, ikke en besluttet del af weekendens program eller et budget for Din Vinbar. Vinkassen blev foreløbigt lagt til side.
 
 ## 12. Kilder og afgrænsning
 

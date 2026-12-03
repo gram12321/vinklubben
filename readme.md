@@ -1,25 +1,32 @@
 # Vinklubben
 
-A mobile-friendly site for four wine-club members to share wine experiences and tastings, follow the trip plan, and guess wine prices while traveling together.
+A phone-friendly trip site for four wine-club members to share wine experiences, follow trip plans, taste wine, and keep a friendly score.
 
-## Current status
+## Current prototype
 
-The React and TypeScript prototype stores trip data in Supabase for sharing between devices. Member selection remains local to each browser. Profiles use separate photos for member selection and in-app avatars; members can upload replacements on their profile page after `supabase/member_photo_storage.sql` is applied. The home page features the shared group photo. See [project status](docs/WorkingDocs/PROJECT_INFO.md) for the connection and access model.
+The React and TypeScript app stores shared events, activities, wines, guesses, tastings, cellar entries, and member profiles in Supabase. It includes a trip plan, wine sheets and scoring, a shared cellar, and editable member profiles.
 
-## Run the prototype
+The app has no login or access control. Member selection is local to each browser and is not authentication. Anyone with the public Supabase project details can read and change shared records. See [current project facts](docs/WorkingDocs/PROJECT_INFO.md) and [product decisions](docs/WorkingDocs/design.md) before changing this model.
 
-Create a local `.env.local` containing `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the configured project. Restart Vite after changing these variables. Install dependencies and start the development server:
+Profile photos can be replaced in the app after [member_photo_storage.sql](supabase/member_photo_storage.sql) has been applied to the configured project. Do not expose server-only credentials in browser variables.
 
-```sh
-npm install
-npm run dev
-```
+## Run locally
 
-Create a production build with `npm run build`.
+Create .env.local with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then install dependencies and start Vite:
 
-## Project documentation
+    npm install
+    npm run dev
 
-- [Product direction](docs/WorkingDocs/design.md) records confirmed goals and open decisions.
-- [Project status](docs/WorkingDocs/PROJECT_INFO.md) records repository facts confirmed from this checkout.
-- [Documentation workflow](docs/WorkingDocs/documentation-workflow.md) assigns document ownership and update rules.
-- [Vinklubben project router](skills/vinklubben-project/SKILL.md) routes project work.
+Create a production build with npm run build. Preview it locally with npm run preview. The current scripts and data setup are documented in [PROJECT_INFO.md](docs/WorkingDocs/PROJECT_INFO.md).
+
+## Project documents
+
+- [Agent rules](AGENTS.md) define the project authority and workflow.
+- [Product direction](docs/WorkingDocs/design.md) records confirmed direction and open product choices.
+- [Project information](docs/WorkingDocs/PROJECT_INFO.md) records current code, data, access, and command facts.
+- [Shared context](docs/WorkingDocs/CONTEXT.md) defines agreed terms.
+- [Documentation workflow](docs/WorkingDocs/documentation-workflow.md) assigns each document a boundary and update rules.
+- [Version history](docs/WorkingDocs/versionlog.md) records meaningful committed changes.
+- [Aarhus trip planning](docs/Vinklub_Aarhus_4-6_december_2026.md) is a dated planning snapshot, not live app data.
+- [Personal wine profile](docs/Personlig_vinprofil.md) is a personal reference, not product or implementation authority.
+- [Vinklubben project router](skills/vinklubben-project/SKILL.md) routes repository tasks.
