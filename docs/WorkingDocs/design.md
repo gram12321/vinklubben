@@ -12,7 +12,7 @@ Vinklubben er en mobilvenlig tur-app for Lars, Jonathan, Steffensen og Gram. Den
 - Appen samler fælles events og aktiviteter, vinoplevelser, individuelle gæt og smagsvurderinger, stilling, medlemsprofiler og klubbens vinkælder.
 - Medlemmer kan vælge mellem de fire navne/billeder og redigere fælles oplysninger. Det valg er identifikation i brugerfladen, ikke login.
 - Appen bruger Supabase til delte data. Den aktuelle model giver anonym offentlig læse- og skriveadgang via de offentlige klientoplysninger; der er ingen medlemsbaseret adgangskontrol.
-- Fakta om en vin, medlemmers gæt og deres smagsvurderinger er adskilte oplysninger. En vin kan markeres som blind.
+- Fakta om en vin, medlemmers gæt og deres smagsvurderinger er adskilte oplysninger. En vin kan markeres som blind. De seks karakteristika indtastes ét sted under Karakteristika, og de samme vurderinger danner diagrammets gennemsnit.
 - Et medlems vinprofil kan beskrive baggrund og præferencer og rumme flere navngivne smagsdiagrammer. Medlemsvalg og avatarer har separate billeder.
 - Vinkælderen er fælles og uafhængig af et bestemt event. Lagerantal og ønsket om at smage en vin er separate oplysninger.
 
