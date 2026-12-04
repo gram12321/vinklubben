@@ -5,11 +5,16 @@ import { blankAnswers, blankFacts } from '../shared/defaults';
 import type { Activity, Answers, CellarWine, Event, Member, Tasting, Wine, WineFacts } from '../shared/types';
 import { WineSheet } from './WineSheet';
 import { WineFields } from './WineFields';
+import { grapeBlends } from './wineCatalog';
 
 const id = () => crypto.randomUUID();
 function guessSummary(guess: Answers): string {
-  const fields = [['grape', 'Drue'], ['country', 'Land'], ['region', 'Region'], ['producer', 'Producent'], ['vintage', 'Årgang'], ['oakMonths', 'Fadlagring']] as const;
-  return [...fields.flatMap(([key, label]) => guess[key] ? [`${label}: ${guess[key]}${key === 'oakMonths' ? ' mdr.' : ''}`] : []), ...(guess.price ? [`Pris: ${guess.price} kr.`] : []), ...Object.entries(guess.characteristics ?? {}).map(([name, rating]) => `${name}: ${rating}/10`)].join(' · ');
+  const fields = [['country', 'Land'], ['region', 'Region'], ['producer', 'Producent'], ['vintage', 'Årgang'], ['oakMonths', 'Fadlagring']] as const;
+  const preset = grapeBlends.find(item => item.id === guess.grapeBlend);
+  const blend = preset?.label ?? guess.grapeBlend;
+  const extraGrapes = guess.grapes.filter(grape => !preset?.grapes.some(base => base.toLocaleLowerCase('da-DK') === grape.toLocaleLowerCase('da-DK')));
+  const grapes = guess.grapes.length ? [`Druer: ${[blend, ...extraGrapes].filter(Boolean).join(', ')}`] : blend ? [`Blend: ${blend}`] : [];
+  return [...grapes, ...fields.flatMap(([key, label]) => guess[key] ? [`${label}: ${guess[key]}${key === 'oakMonths' ? ' mdr.' : ''}`] : []), ...(guess.price ? [`Pris: ${guess.price} kr.`] : []), ...Object.entries(guess.characteristics ?? {}).map(([name, rating]) => `${name}: ${rating}/10`)].join(' · ');
 }
 export function WineForm({ activities, events, eventId: initialEventId, wines, cellar, wine, member, onSave, onCancel }: { activities: Activity[]; events: Event[]; eventId: string; wines: Wine[]; cellar: CellarWine[]; wine?: Wine; member: Member; onSave: (wine: Wine) => void; onCancel: () => void }) {
   const [wineId] = useState(() => wine?.id ?? id());

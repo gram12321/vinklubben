@@ -7,7 +7,8 @@ export type TastingNote = (typeof noteGroups)[number]['families'][number]['notes
 export type WineType = typeof wineTypes[number];
 
 export type Answers = {
-  grape: string;
+  grapes: string[];
+  grapeBlend?: string;
   country: string;
   price: string;
   color?: WineType;
@@ -97,7 +98,8 @@ export type CellarWine = {
   vintage?: string;
   country?: string;
   region?: string;
-  grape?: string;
+  grapes?: string[];
+  grapeBlend?: string;
   price?: string;
   oakMonths?: string;
   color?: WineType;
