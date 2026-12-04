@@ -42,13 +42,57 @@ const regionGrapes: Record<string, Record<string, string[]>> = {
   Australien: { 'Barossa Valley': ['Syrah', 'Grenache', 'Cabernet Sauvignon', 'Riesling'] }, 'New Zealand': { Marlborough: ['Sauvignon Blanc', 'Pinot Noir', 'Chardonnay'], 'Central Otago': ['Pinot Noir', 'Riesling', 'Pinot Gris'] },
 };
 
+export const grapeBlends = [
+  { id: 'bordeaux', label: 'Bordeaux-blend', grapes: ['Cabernet Sauvignon', 'Merlot', 'Cabernet Franc'] },
+  { id: 'champagne', label: 'Champagne-blend', grapes: ['Chardonnay', 'Pinot Noir', 'Pinot Meunier'] },
+  { id: 'cava', label: 'Klassisk Cava-blend', grapes: ['Macabeo', 'Xarel·lo', 'Parellada'] },
+  { id: 'rhone', label: 'Rhône-blend', grapes: ['Grenache', 'Syrah', 'Mourvèdre'] },
+  { id: 'amarone-ripasso', label: 'Amarone/Ripasso-blend', grapes: ['Corvina', 'Rondinella'] },
+  { id: 'white-bordeaux', label: 'Hvid Bordeaux-blend', grapes: ['Sauvignon Blanc', 'Sémillon'] },
+  { id: 'white-rhone', label: 'Hvid Rhône-blend', grapes: ['Marsanne', 'Roussanne'] },
+  { id: 'rioja', label: 'Rioja-blend', grapes: ['Tempranillo', 'Grenache'] },
+  { id: 'priorat', label: 'Priorat-blend', grapes: ['Grenache', 'Carignan'] },
+  { id: 'chianti', label: 'Klassisk Chianti-blend', grapes: ['Sangiovese', 'Canaiolo'] },
+  { id: 'super-toscana', label: 'Super Toscana-blend', grapes: ['Sangiovese', 'Cabernet Sauvignon', 'Merlot'] },
+  { id: 'douro', label: 'Douro-blend', grapes: ['Touriga Nacional', 'Touriga Franca', 'Tinta Roriz'] },
+  { id: 'cabernet-shiraz', label: 'Cabernet Sauvignon/Shiraz-blend', grapes: ['Cabernet Sauvignon', 'Syrah'] },
+] as const;
+
+export function grapeBlendForSelection(grapes: string[]): typeof grapeBlends[number] | undefined {
+  const selected = new Set(grapes.map(grape => grape.trim().toLocaleLowerCase('da-DK')));
+  return grapeBlends.find(blend => blend.grapes.every(grape => selected.has(grape.toLocaleLowerCase('da-DK'))));
+}
+
 export function grapeGroups(country: string, region: string | undefined, color: WineType | undefined) {
   const available = color === 'Rød' ? red : color === 'Hvid' || color === 'Orange' ? white : [...red, ...white];
   const key = (value: string) => value.trim().toLocaleLowerCase('da-DK');
   const countryName = Object.keys(regions).find(name => key(name) === key(country)) ?? '';
   const regionName = Object.keys(regionGrapes[countryName] ?? {}).find(name => key(name) === key(region ?? '')) ?? '';
   const suggested = [...new Set([...(regionGrapes[countryName]?.[regionName] ?? []), ...(countryGrapes[countryName] ?? [])])].filter(grape => available.includes(grape)).slice(0, 5);
-  return { suggested, others: available.filter(grape => !suggested.includes(grape)).sort((a, b) => a.localeCompare(b, 'da')) };
+  const blendRegions: Record<string, string[]> = {
+    bordeaux: ['Bordeaux'], champagne: ['Champagne'], cava: ['Penedès'], rhone: ['Rhône'], 'amarone-ripasso': ['Veneto'],
+    'white-bordeaux': ['Bordeaux'], 'white-rhone': ['Rhône'], rioja: ['Rioja'], priorat: ['Priorat'], chianti: ['Toscana'], 'super-toscana': ['Toscana'], douro: ['Douro'], 'cabernet-shiraz': [],
+  };
+  const blendCountries: Record<string, string[]> = {
+    bordeaux: ['Frankrig'], champagne: ['Frankrig'], cava: ['Spanien'], rhone: ['Frankrig'], 'amarone-ripasso': ['Italien'],
+    'white-bordeaux': ['Frankrig'], 'white-rhone': ['Frankrig'], rioja: ['Spanien'], priorat: ['Spanien'], chianti: ['Italien'], 'super-toscana': ['Italien'], douro: ['Portugal'], 'cabernet-shiraz': ['Australien'],
+  };
+  const colorAllows = (id: string) => !color || (id === 'champagne' || id === 'cava'
+    ? color === 'Hvid' || color === 'Mousserende'
+    : id === 'white-bordeaux' || id === 'white-rhone' ? color === 'Hvid' : color === 'Rød');
+  const matchedBlends = grapeBlends.filter(blend => colorAllows(blend.id) && (
+    blendRegions[blend.id].some(name => key(name) === key(region ?? ''))
+    || blendCountries[blend.id].some(name => key(name) === key(countryName))
+  ));
+  const regionBlends = matchedBlends.filter(blend => blendRegions[blend.id].some(name => key(name) === key(region ?? '')));
+  const countryBlends = matchedBlends.filter(blend => blendCountries[blend.id].some(name => key(name) === key(countryName)) && !regionBlends.includes(blend));
+  const suggestedBlends = [...regionBlends, ...countryBlends];
+  return {
+    suggested,
+    others: available.filter(grape => !suggested.includes(grape)).sort((a, b) => a.localeCompare(b, 'da')),
+    suggestedBlends,
+    otherBlends: grapeBlends.filter(blend => colorAllows(blend.id) && !suggestedBlends.includes(blend)),
+  };
 }
 
 export function grapeOptions(country: string, region: string | undefined, color: WineType | undefined): string[] {

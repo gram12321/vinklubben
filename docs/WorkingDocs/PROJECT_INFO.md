@@ -14,13 +14,15 @@ Wine guesses and tastings are stored separately from wine facts. Wine deletion u
 
 The source of truth for these formulas is [scoring.ts](../../src/scores/scoring.ts). Current behavior is:
 
-- For grape, country, region, producer, vintage, and oak months, at least two members must provide a non-empty guess. Correct guesses share (number of guesses - 1) / number of correct guesses points.
-- For price, at least two valid numeric guesses are required. The closest guess or tied closest guesses share (number of valid guesses - 1) / number of closest guesses points.
-- Characteristic guesses are scored against the average of submitted tasting ratings for that characteristic, using exact numeric equality and the same formula as text guesses.
-- A member receives one point for a tasting note when at least two other members have selected that note. Note intensity does not affect these points.
+- Type, country, region, and producer award fixed pools of 1, 3, 5, and 10 points, split among correct guesses; no minimum guess count applies.
+- Grape facts award 5 points shared among correct single-grape or blend answers. Single-grape answers are reduced by extra wrong grapes; multi-grape answers award 3 points for the first correct grape plus 1 per additional correct grape, divided by 1 plus the number of wrong grapes. Extra grapes alongside a correct blend are scored separately.
+- NV awards 3 points split among correct answers.
+- Vintage and oak guesses need at least two values. Price needs at least two numeric guesses and a positive fact price. All exact answers earn 5 points each. Otherwise, each gets 1 placement point per farther answer plus distance points (furthest error minus own error); the combined award is capped at 10. Price distance is scaled by 10 divided by the fact price.
+- Characteristic guesses are compared with the average submitted value. At least three are required unless all submitted values match, in which case each receives 5 points.
+- A selected tasting note earns 1 point when at least two members select it. Equal intensity across those members earns 5 additional points each; otherwise, at least three intensity ratings are required for capped placement and distance points against their average.
 - Point-giving activities use places 1–4 with awards of 10, 5, 3, and 1. Tied members share the points for the occupied places; the next rank advances past the tie.
 
-These are descriptions of the current code, not a separate claim that every rule is final product policy. Product-level changes belong in [design.md](design.md).
+These are descriptions of the current code. Confirmed product scoring direction belongs in [design.md](design.md).
 
 ## Data and setup
 

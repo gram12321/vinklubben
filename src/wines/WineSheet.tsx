@@ -3,6 +3,9 @@ import type { FormEvent, ReactNode } from 'react';
 import { EditButton } from '../ui/EditButton';
 import { characteristics, members, noteGroups, notes, wineTypes } from '../shared/catalog';
 import type { Answers, Member, Wine, WineType } from '../shared/types';
+import { GrapePicker } from './GrapePicker';
+import { grapeBlends } from './wineCatalog';
+import { OakSlider } from './WineFields';
 
 type RatingSeries = { name: string; color: string; values: (number | null)[] };
 const memberColors: Record<Member, string> = { Lars: '#b66345', Jonathan: '#527fa0', Steffensen: '#8a6aab', Gram: '#c18a2e' };
@@ -141,14 +144,24 @@ export function WineSheet({ wine, previewMember, previewTasting, guess, onGuessC
     .filter(item => visibleMembers.includes(item.member) && item[key].some(value => value !== null))
     .map(item => ({ name: item.member, color: memberColors[item.member], values: item[key] }));
   const facts = [
-    ['Type', 'color'], ['Drue', 'grape'], ['Land', 'country'], ['Region', 'region'],
+    ['Type', 'color'], ['Druer', 'grapes'], ['Land', 'country'], ['Region', 'region'],
     ['Producent', 'producer'], ['Årgang', 'vintage'], ['Tid på fad', 'oakMonths'], ['Pris', 'price'],
   ] as const;
   return <section className="wine-sheet" aria-label="Vinens præsentation">
     <div className="sheet-header"><span className="eyebrow">VINARKET</span><h2>Vinen i overblik</h2><p>Fakta og jeres oplevelser af glasset, samlet ét sted.</p></div>
     <article className="panel wine-facts-panel"><div className="section-head"><h3>Vinens fakta</h3><EditButton label="Redigér vin" onClick={onEdit} /></div><form onSubmit={onSaveGuess}><dl className={`wine-facts${wine.blind ? ' wine-facts-guess' : ''}`}>
       {wine.blind && <div className="wine-facts-head"><dt></dt><dd>Facit</dd><dd>Mit gæt</dd></div>}
-      {facts.map(([label, key]) => { const value = wine.facts[key] ?? ''; const known = Boolean(value.trim()); return <div key={key}><dt>{label}</dt><dd>{known ? `${value}${key === 'oakMonths' ? ' måneder' : key === 'price' ? ' kr.' : ''}` : <span className="muted">Ikke oplyst</span>}</dd>{wine.blind && <dd>{key === 'color' ? <select aria-label="Mit gæt: Type" value={guess.color ?? ''} disabled={known} onChange={event => onGuessChange({ ...guess, color: (event.target.value || undefined) as WineType | undefined })}><option value="">Vælg type</option>{wineTypes.map(type => <option key={type} value={type}>{type}</option>)}</select> : <input aria-label={`Mit gæt: ${label}`} type={key === 'price' || key === 'oakMonths' ? 'number' : 'text'} min={key === 'price' || key === 'oakMonths' ? '0' : undefined} step={key === 'price' ? 'any' : undefined} value={guess[key] ?? ''} disabled={known} onChange={event => onGuessChange({ ...guess, [key]: event.target.value })} placeholder={known ? 'Facit kendt' : 'Dit bud'} />}</dd>}</div>; })}
+      {facts.map(([label, key]) => {
+        const value = wine.facts[key];
+        const isGrapes = key === 'grapes';
+        const factBlend = grapeBlends.find(blend => blend.id === wine.facts.grapeBlend);
+        const blendLabel = factBlend?.label ?? wine.facts.grapeBlend;
+        const visibleGrapes = (wine.facts.grapes ?? []).filter(grape => !factBlend?.grapes.some(base => base.toLocaleLowerCase('da-DK') === grape.toLocaleLowerCase('da-DK')));
+        const displayValue = isGrapes ? [...(blendLabel ? [blendLabel] : []), ...visibleGrapes].join(', ') : value ?? '';
+        const known = isGrapes ? Boolean(wine.facts.grapeBlend || wine.facts.grapes?.length) : typeof value === 'string' && Boolean(value.trim());
+        const factValue = key === 'oakMonths' ? Number(value) > 36 ? `${Number(value) / 12} år` : `${value ?? ''} måneder` : key === 'price' ? `${displayValue} kr.` : displayValue;
+        return <div key={key}><dt>{label}</dt><dd>{known ? factValue : <span className="muted">Ikke oplyst</span>}</dd>{wine.blind && <dd>{key === 'color' ? <select aria-label="Mit gæt: Type" value={guess.color ?? ''} disabled={known} onChange={event => onGuessChange({ ...guess, color: (event.target.value || undefined) as WineType | undefined })}><option value="">Vælg type</option>{wineTypes.map(type => <option key={type} value={type}>{type}</option>)}</select> : isGrapes ? <GrapePicker value={guess.grapes ?? []} blend={guess.grapeBlend} country={guess.country || wine.facts.country} region={guess.region || wine.facts.region} color={wine.facts.color} disabled={known} onChange={(grapes, grapeBlend) => onGuessChange({ ...guess, grapes, grapeBlend })} /> : key === 'oakMonths' ? <OakSlider value={guess.oakMonths} title="Mit gæt: Tid på fad" disabled={known} onChange={oakMonths => onGuessChange({ ...guess, oakMonths })} /> : <input aria-label={`Mit gæt: ${label}`} type={key === 'price' ? 'number' : 'text'} min={key === 'price' ? '0' : undefined} step={key === 'price' ? 'any' : undefined} value={guess[key] ?? ''} disabled={known} onChange={event => onGuessChange({ ...guess, [key]: event.target.value })} placeholder={known ? 'Facit kendt' : 'Dit bud'} />}</dd>}</div>;
+      })}
     </dl>{wine.blind && <button className="button primary wine-guess-save" disabled={saving}>Gem mit gæt</button>}</form></article>
     <aside className="panel rating-overlays"><div><h3>Vis individuelle bedømmelser</h3><p className="small muted">Gennemsnittet vises altid. Slå personernes farvede web til eller fra på begge diagrammer.</p></div><div className="overlay-choices"><span className="overlay-average"><span className="overlay-dot" style={{ backgroundColor: '#4f7a57' }} />Gennemsnit</span>{members.map(member => { const checked = visibleMembers.includes(member); const available = memberRatings.some(item => item.member === member && (item.noteRatings.some(value => value !== null) || item.characteristicRatings.some(value => value !== null))); return <label className={!available ? 'unavailable' : ''} key={member}><input type="checkbox" checked={checked} disabled={!available} onChange={() => setVisibleMembers(current => checked ? current.filter(item => item !== member) : [...current, member])} /><span className="overlay-dot" style={{ backgroundColor: memberColors[member] }} />{member}</label>; })}</div></aside>
     <article className="panel radar-panel"><h3>Smagskarakteristika</h3><p className="small muted">Gennemsnitlig styrke blandt vurderingerne · skala 1–10.</p>{characteristicValues.some(value => value !== null) ? <ExpandableChart title="Smagskarakteristika"><Radar labels={characteristics} values={characteristicValues} series={overlaysFor('characteristicRatings')} hideUnrated characteristicWheel title="Gennemsnitlig styrke for vinens seks smagskarakteristika" /></ExpandableChart> : <div className="wheel-empty">Ingen karakteristika vurderet endnu.</div>}</article>

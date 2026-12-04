@@ -18,11 +18,17 @@ Vinklubben er en mobilvenlig tur-app for Lars, Jonathan, Steffensen og Gram. Den
 
 Disse punkter beskriver produktets retning og den nuværende delingsmodel. Kildekoden og databasedokumenterne er stadig autoritative for, hvad appen faktisk gør.
 
+## Pointregler
+
+Afstandskonkurrencer for årgang, fadlagring, pris, smagskarakteristika og smagsnoters styrke giver 1 placeringspoint for hvert medlem, der er længere fra facit eller gennemsnittet. Dertil kommer afstandspoint beregnet som største afstand minus egen afstand; summen har et loft på 10 point. Ved lige afstand deles placeringen. Hvis alle mindst to svar er præcise, eller alle mindst to styrkevurderinger er ens, får hver 5 point for afstandsdelen.
+
+Årgang og fadlagring kræver mindst to gæt. Pris kræver mindst to gæt og en positiv facitpris; afstandsforskellen skaleres med 10 divideret med vinens pris. Smagskarakteristika sammenlignes med gennemsnittet og kræver mindst tre forskellige vurderinger for point, medmindre vurderingerne er ens. En smagsnote giver 1 point, når mindst to medlemmer vælger den; styrkepoint følger samme afstandsregel, og notens ene point ligger uden for loftet på 10.
+
 ## Åbne produktvalg
 
 - Om appen senere skal have login, private data eller rettighedsstyring. Den nuværende offentlige model giver ikke fortrolighed.
 - Om appen skal kunne arbejde offline eller gemme ændringer, mens forbindelsen mangler.
 - Hosting, drift og en eventuel offentlig lancering.
-- Om pointregler og tidspunktet for afsløring af gæt er endelige. Den aktuelle implementering beskrives i [PROJECT_INFO.md](PROJECT_INFO.md); dens eksistens i kode er ikke i sig selv en godkendelse af, at reglerne aldrig skal ændres.
+- Tidspunktet for afsløring af gæt. Den aktuelle implementering beskrives i [PROJECT_INFO.md](PROJECT_INFO.md).
 
 Nye beslutninger registreres her med tydelig status. Begrundelser og idéer kan gemmes i en afgrænset research- eller planfil, men forslag må ikke præsenteres som godkendte beslutninger.
