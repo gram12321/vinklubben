@@ -1,3 +1,14 @@
 .wine-detail-tabs{overflow-x:auto;scrollbar-width:thin}
 .wine-detail-tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:680px){.wine-detail-tabs button{padding:12px 10px;font-size:.8rem}}
+.general-rating-input{grid-template-columns:minmax(90px,1fr) 24px minmax(80px,2fr) 42px;align-items:center;gap:10px;margin-bottom:12px}
+.rating-scale{margin-top:24px;color:#526e57;font-size:.8rem}
+.rating-scale-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(120px,3fr) 32px;align-items:center;gap:12px;min-height:32px}
+.rating-scale-name{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.rating-scale-name .overlay-dot{flex:none}
+.rating-scale-axis{display:flex;justify-content:space-between;font-size:.7rem;font-variant-numeric:tabular-nums}
+.rating-scale-track{position:relative;height:2px;margin:0 4px;background:#dce6d9}
+.rating-scale-tick{position:absolute;top:50%;width:1px;height:7px;background:#b9cbb8;transform:translate(-50%,-50%)}
+.rating-scale-marker{position:absolute;top:50%;width:12px;height:12px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #dce6d9;transform:translate(-50%,-50%)}
+.rating-scale-row strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.general-rating-input{grid-template-columns:minmax(75px,1fr) 22px minmax(70px,1.4fr) 38px;gap:7px}.rating-scale-row{grid-template-columns:minmax(70px,1fr) minmax(100px,2fr) 26px;gap:7px;font-size:.7rem}}

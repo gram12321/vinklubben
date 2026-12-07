@@ -52,15 +52,16 @@ export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) 
     const distance = (furthest - errors[index]) * scale;
     return { placement, distance, points: Math.min(10, placement + distance) };
   };
-  const scoreDistance = (wine: Trip['wines'][number], actual: number | null, values: Array<{ member: Member; value: number }>, label: string, scale = 1, minimum = 3) => {
+  const scoreDistance = (wine: Trip['wines'][number], actual: number | null, values: Array<{ member: Member; value: number }>, label: string, scale = 1, minimum = 3, unanimousPoints = 5, pointMultiplier = 1) => {
     if (actual === null || values.length < 2) return;
     const errors = values.map(item => Math.abs(item.value - actual));
     if (errors.every(error => error === 0)) {
-      for (const item of values) add(item.member, wine.name, label, 5, `Alle ${values.length} har gættet præcis rigtigt. Det giver 5 point til hver.`);
+      for (const item of values) add(item.member, wine.name, label, unanimousPoints, `Alle ${values.length} har gættet præcis rigtigt. Det giver ${format(unanimousPoints)} point til hver.`);
     } else if (values.length >= minimum) {
       values.forEach((item, index) => {
-        const { placement, distance, points } = distancePoints(errors, index, scale);
-        if (points > 0) add(item.member, wine.name, label, points, `Din afstand er ${format(errors[index])}, og den største afstand er ${format(Math.max(...errors))}. Du er tættere på end ${placement} andre: ${placement} placeringspoint + ${format(distance)} afstandspoint = ${format(points)} point (højst 10).`);
+        const { placement, distance, points: basePoints } = distancePoints(errors, index, scale);
+        const points = basePoints * pointMultiplier;
+        if (points > 0) add(item.member, wine.name, label, points, `Din afstand er ${format(errors[index])}, og den største afstand er ${format(Math.max(...errors))}. Du er tættere på end ${placement} andre: ${placement} placeringspoint + ${format(distance)} afstandspoint${pointMultiplier > 1 ? `, gange ${pointMultiplier}` : ''} = ${format(points)} point (højst ${format(10 * pointMultiplier)}).`);
       });
     }
   };
@@ -131,6 +132,11 @@ export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) 
       scoreDistance(wine, average, attempts, characteristic);
     }
     const tastings = members.flatMap(member => wine.tastings[member] ? [{ member, tasting: wine.tastings[member]! }] : []);
+    const generalRatings = tastings.flatMap(({ member, tasting }) => typeof tasting.rating === 'number' ? [{ member, value: tasting.rating }] : []);
+    if (generalRatings.length >= 2) {
+      const average = generalRatings.reduce((sum, item) => sum + item.value, 0) / generalRatings.length;
+      scoreDistance(wine, average, generalRatings, 'Bedømmelse', 1, 3, 20, 4);
+    }
     for (const note of notes) {
       const selected = tastings.filter(({ tasting }) => tasting.notes[note] !== undefined);
       const support = selected.length / tastings.length;

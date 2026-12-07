@@ -25,6 +25,7 @@ Disse punkter beskriver produktets retning og den nuværende delingsmodel. Kilde
 
 - Sammenlignelige talbaserede kategorier bruger samme placerings- og afstandsprincip. Når mindst to svar alle rammer præcist, får hver 5 point for afstandsdelen.
 - Valg af smagsnote og valgfri vurdering af dens styrke er separate bidrag. Pointgivende aktiviteter bruger placeringer, hvor pointene deles ved lighed.
+- Den generelle vinbedømmelse gives på en skala fra 1 til 10 og vægtes fire gange: placerings- og afstandsscoren beregnes med et loft på 10 og ganges derefter med 4. Ved mindst to identiske bedømmelser får alle 20 point. Karakteristika og smagsnoter kan fortsat bidrage med point uden et samlet loft.
 
 De aktuelle pointværdier, grænser og beregninger står i [PROJECT_INFO.md](PROJECT_INFO.md), mens [scoring.ts](../../src/scores/scoring.ts) er kilden til den præcise implementering. Ændringer af disse regler er produktbeslutninger og skal afspejles her.
 

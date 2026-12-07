@@ -17,11 +17,16 @@ export function calculateWineChartData(wine: Wine, previewMember: Member, previe
     const rating = guessFor(member)?.characteristics?.[name];
     return typeof rating === 'number' ? [rating] : [];
   })));
+  const generalRating = average(tastings.flatMap(tasting => typeof tasting.rating === 'number' ? [tasting.rating] : []));
+  const memberGeneralRatings = members.flatMap(member => {
+    const rating = tastingFor(member)?.rating;
+    return typeof rating === 'number' ? [{ member, rating }] : [];
+  });
   const memberRatings = members.map(member => {
     const tasting = tastingFor(member);
     const noteRatings = notes.map(note => tasting?.notes[note] === undefined ? null : typeof tasting.notes[note] === 'number' ? tasting.notes[note]! : 5);
     const characteristicRatings = characteristics.map(name => guessFor(member)?.characteristics?.[name] ?? null);
     return { member, noteRatings, characteristicRatings };
   });
-  return { noteValues, characteristicValues, memberRatings };
+  return { noteValues, characteristicValues, memberRatings, generalRating, memberGeneralRatings };
 }

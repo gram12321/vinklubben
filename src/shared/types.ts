@@ -25,6 +25,7 @@ export type Answers = {
 export type Tasting = {
   notes: Partial<Record<TastingNote, number | null>>;
   comment: string;
+  rating?: number;
 };
 
 export type WineProfile = {
