@@ -1,16 +1,16 @@
-import { characteristics, members, notes } from '../shared/catalog';
+import { characteristics, notes } from '../shared/catalog';
 import type { Member, Trip } from '../shared/types';
 import { grapeBlends } from '../wines/wineCatalog';
 
-export function scores(trip: Trip): Record<Member, number> {
+export function scores(trip: Trip, members: Member[], nameOf: (id: Member) => string): Record<Member, number> {
   const result = Object.fromEntries(members.map(member => [member, 0])) as Record<Member, number>;
-  for (const item of pointAwards(trip)) result[item.member] += item.points;
+  for (const item of pointAwards(trip, members, nameOf)) result[item.member] += item.points;
   return result;
 }
 
 export type PointAward = { member: Member; wine: string; category: string; points: number; explanation: string };
 
-export function pointAwards(trip: Trip): PointAward[] {
+export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) => string): PointAward[] {
   const awards: PointAward[] = [];
   const format = (value: number) => new Intl.NumberFormat('da-DK', { maximumFractionDigits: 2 }).format(value);
   const add = (member: Member, wine: string, category: string, points: number, explanation: string) => awards.push({ member, wine, category, points, explanation });
@@ -27,7 +27,7 @@ export function pointAwards(trip: Trip): PointAward[] {
       const rankedPlace = Math.max(place, nextPlace);
       const sharedPoints = placePoints.slice(rankedPlace - 1, rankedPlace - 1 + tiedMembers.length).reduce((total, points) => total + points, 0) / tiedMembers.length;
       const category = `${rankedPlace}. plads${tiedMembers.length > 1 ? ' (delt)' : ''}`;
-      for (const member of tiedMembers) add(member, activity.name, category, sharedPoints, tiedMembers.length > 1 ? `${tiedMembers.join(', ')} deler ${rankedPlace}. plads og pointene for de ${tiedMembers.length} placeringer: ${format(sharedPoints)} point til hver.` : `${rankedPlace}. plads giver ${format(sharedPoints)} point.`);
+      for (const member of tiedMembers) add(member, activity.name, category, sharedPoints, tiedMembers.length > 1 ? `${tiedMembers.map(nameOf).join(', ')} deler ${rankedPlace}. plads og pointene for de ${tiedMembers.length} placeringer: ${format(sharedPoints)} point til hver.` : `${rankedPlace}. plads giver ${format(sharedPoints)} point.`);
       nextPlace = rankedPlace + tiedMembers.length;
     }
   }
@@ -139,7 +139,7 @@ export function pointAwards(trip: Trip): PointAward[] {
       attempts.forEach((item, index) => {
         const result = distancePoints(errors, index);
         const strengthPoints = unanimousRating ? 5 : attempts.length >= 3 ? result.points : 0;
-        const others = attempts.filter(attempt => attempt.member !== item.member).map(attempt => attempt.member).join(', ');
+        const others = attempts.filter(attempt => attempt.member !== item.member).map(attempt => nameOf(attempt.member)).join(', ');
         const distanceExplanation = unanimousRating ? `Alle har vurderet styrken til ${format(item.value)}: 5 point for enighed.` : attempts.length >= 3 ? `Gennemsnit ${format(average)}, din afstand ${format(errors[index])}, største afstand ${format(Math.max(...errors))}: ${result.placement} placeringspoint + ${format(result.distance)} afstandspoint = ${format(strengthPoints)} point (højst 10).` : 'To forskellige styrker giver ingen placerings- eller afstandspoint.';
         const notePoints = attempts.length / tastings.length >= 1 / 3 ? 1 : tastings.length >= 3 ? -1 : 0;
         const noteExplanation = notePoints > 0 ? `Smagsnoten er også valgt af ${others}: 1 point.` : notePoints < 0 ? `Kun ${attempts.length} af ${tastings.length} medlemmer har valgt smagsnoten, under en tredjedel: -1 strafpoint.` : `Smagsnoten er valgt af ${attempts.length} af ${tastings.length} medlemmer: 0 point for noten.`;

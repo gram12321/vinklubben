@@ -22,7 +22,7 @@ export function MemberAvatar({
 
   return (
     <span aria-hidden="true" className={`avatar avatar-${member.toLowerCase()} ${small ? 'avatar-small' : ''}`}>
-      <img src={src} alt="" onError={() => { if (src !== fallback) setSrc(fallback); }} />
+      {src ? <img src={src} alt="" onError={() => { if (src !== fallback) setSrc(fallback); }} /> : <span aria-hidden="true">&#9823;</span>}
     </span>
   );
 }

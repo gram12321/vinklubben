@@ -6,7 +6,7 @@ This page records current repository and implementation facts from the checkout.
 
 The project is a Vite application using React and TypeScript. The browser app provides home, trip plan, wine, scores, cellar, and profile views. It loads and saves shared events, activities, wines, guesses, tastings, cellar records, and member profiles through Supabase.
 
-Member selection is stored in browser localStorage. It is not authentication. The database and Storage policies allow anonymous public access through the public client key; anyone who has the configured project URL and public key can read or change shared trip data. The app has no private member boundary and does not queue edits offline.
+A person is selected in browser localStorage; groups are selected separately. People, groups, and memberships have stable IDs, and a person can change their shared display name and join multiple groups. Group names are not unique. Selection is not authentication. The database and Storage policies allow anonymous public access through the public client key; anyone who has the configured project URL and public key can read or change shared trip data. The app has no private member boundary and does not queue edits offline.
 
 Wine guesses and tastings are stored separately from wine facts. Wine deletion uses a dedicated Supabase function and checks the expected wine data before deleting the wine and its related records. Shared record writes compare the previous record to reject stale edits.
 
@@ -28,11 +28,11 @@ These are descriptions of the current code. Confirmed product scoring direction 
 
 The browser reads VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from .env.local. Restart Vite after changing them. Do not place a service-role key or other server secret in a VITE_ variable; browser code must use only the public key.
 
-The current [schema.sql](../../supabase/schema.sql) defines the shared records table and write/delete functions. The current setup allows anonymous read and write access. It removes retired place records; it does not convert other old record data. Inspect the SQL before applying it to any project with data.
+Choose exactly one database setup path: for an empty database run [schema.sql](../../supabase/schema.sql); for an existing single-club installation run the one-time [person and group migration](../../supabase/person_groups_migration.sql) instead. Both define the group-scoped records, people, groups, memberships, and write/delete functions. Then run [member photo SQL](../../supabase/member_photo_storage.sql). The existing-data migration maps the original four members and moves shared records into Vinklubben in one transaction. It stops on unknown members, conflicting records, or old Jonathan photos without corresponding Kong C photos. Review and back up the shared data and photos before applying it. Neither script is evidence that the remote database has been updated.
 
-The app uses separate round 1 identification photos and round 2 in-app avatars. Default member portraits and the group photo are build assets under src/assets/. Member-uploaded photos use the public member-profiles Storage bucket. Apply [member_photo_storage.sql](../../supabase/member_photo_storage.sql) to the configured Supabase project before expecting photo uploads to persist across devices. The SQL limits uploads to the eight fixed member/purpose paths, a 5 MB file size, and image MIME types. This follows the anonymous public access model.
+The app uses separate round 1 identification photos and round 2 in-app avatars. Default member portraits and the group photo are build assets under src/assets/. Member-uploaded photos use the public member-profiles Storage bucket. Apply [member_photo_storage.sql](../../supabase/member_photo_storage.sql) to the configured Supabase project before expecting photo uploads to persist across devices. The SQL limits uploads to paths for existing person IDs and two photo purposes, a 5 MB file size, and image MIME types. This follows the anonymous public access model.
 
-The app requires a network connection to load and save shared data. It refreshes shared records every 10 seconds. Local storage keeps only the selected member identity; trip records are stored in Supabase.
+The app requires a network connection to load and save shared data. It refreshes shared records every 10 seconds. Local storage keeps only the selected person ID; trip records are stored in Supabase. Group selection is made on each visit.
 
 ## Repository map
 

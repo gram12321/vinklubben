@@ -12,19 +12,19 @@ export type ProfilePhotoPurpose = 'identification' | 'app';
 export type PhotoVersions = Partial<Record<Member, Partial<Record<ProfilePhotoPurpose, number>>>>;
 
 const defaults: Record<Member, Record<ProfilePhotoPurpose, string>> = {
-  Lars: { identification: larsIdentification, app: larsApp },
-  "Kong C": { identification: kongCIdentification, app: kongCApp },
-  Steffensen: { identification: steffensenIdentification, app: steffensenApp },
-  Gram: { identification: gramIdentification, app: gramApp },
+  lars: { identification: larsIdentification, app: larsApp },
+  'kong-c': { identification: kongCIdentification, app: kongCApp },
+  steffensen: { identification: steffensenIdentification, app: steffensenApp },
+  gram: { identification: gramIdentification, app: gramApp },
 };
 
 const storageUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const bucket = 'member-profiles';
-const storageMemberKey = (member: Member) => member === 'Kong C' ? 'kong-c' : member.toLowerCase();
+const storageMemberKey = (member: Member) => member;
 
 export function defaultMemberPhoto(member: Member, purpose: ProfilePhotoPurpose): string {
-  return defaults[member][purpose];
+  return defaults[member]?.[purpose] ?? '';
 }
 
 export function uploadedMemberPhoto(member: Member, purpose: ProfilePhotoPurpose, version?: number): string | null {
