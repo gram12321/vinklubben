@@ -29,7 +29,6 @@ export type Tasting = {
 
 export type WineProfile = {
   member: Member;
-  name: string;
   introduction: string;
   background: string;
   philosophy: string;

@@ -40,7 +40,10 @@ export async function loadTrip(groupId: string): Promise<Trip> {
   }
   const events = rows.filter(row => row.kind === 'event').map(row => row.data as Event);
   const cellar = rows.filter(row => row.kind === 'cellar').map(row => row.data as CellarWine);
-  const profiles = rows.filter(row => row.kind === 'profile').map(row => row.data as WineProfile);
+  const profiles = rows.filter(row => row.kind === 'profile').map(row => {
+    const { name: _legacyName, ...profile } = row.data as WineProfile & { name?: string };
+    return profile;
+  });
   return { events, activities, wines, cellar, profiles };
 }
 

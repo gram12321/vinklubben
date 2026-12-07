@@ -26,9 +26,15 @@ These are descriptions of the current code. Confirmed product scoring direction 
 
 ## Data and setup
 
+Database changes now use ordered SQL files under [supabase/migrations](../../supabase/migrations/). The remote project had no recorded migrations before this transition; its current group-scoped schema is recorded as the baseline, followed by profile/cellar cleanup, record-link validation, and cleanup of stale cellar-to-wine links. For existing databases, apply future migrations through Supabase's migration workflow so each applied version is recorded. Do not rerun the one-time setup or person/group migration scripts on an initialized database.
+
+Profile display names are stored only in `vinklubben_people.name`. A database trigger validates that record members and event/activity/wine relationships refer to the same group, and prevents deleting a parent record while dependent records remain. The cellar keeps its own wine facts; its optional link to a tasted wine is cleared if that wine is deleted.
+
 The browser reads VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from .env.local. Restart Vite after changing them. Do not place a service-role key or other server secret in a VITE_ variable; browser code must use only the public key.
 
 Choose exactly one database setup path: for an empty database run [schema.sql](../../supabase/schema.sql); for an existing single-club installation run the one-time [person and group migration](../../supabase/person_groups_migration.sql) instead. Both define the group-scoped records, people, groups, memberships, and write/delete functions. Then run [member photo SQL](../../supabase/member_photo_storage.sql). The existing-data migration maps the original four members and moves shared records into Vinklubben in one transaction. It stops on unknown members, conflicting records, or old Jonathan photos without corresponding Kong C photos. Review and back up the shared data and photos before applying it. Neither script is evidence that the remote database has been updated.
+
+After either setup path, apply the ordered files in [supabase/migrations](../../supabase/migrations/) through Supabase's migration system. This records the baseline and applies the current profile/cellar normalization and record-link checks. The baseline file assumes the chosen setup path has already created the group-scoped tables.
 
 The app uses separate round 1 identification photos and round 2 in-app avatars. Default member portraits and the group photo are build assets under src/assets/. Member-uploaded photos use the public member-profiles Storage bucket. Apply [member_photo_storage.sql](../../supabase/member_photo_storage.sql) to the configured Supabase project before expecting photo uploads to persist across devices. The SQL limits uploads to paths for existing person IDs and two photo purposes, a 5 MB file size, and image MIME types. This follows the anonymous public access model.
 

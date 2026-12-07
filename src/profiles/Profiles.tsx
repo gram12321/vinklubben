@@ -51,7 +51,7 @@ function Radar({ labels, values, title, onEdit, onEmptyClick }: { labels: readon
 }
 
 const splitLines = (value: string) => value.split('\n').map(item => item.trim()).filter(Boolean);
-const emptyProfile = (member: Member): WineProfile => ({ member, name: member, introduction: '', background: '', philosophy: '', likes: [], dislikes: [], curiousAbout: [], stories: [], tasteProfiles: [] });
+const emptyProfile = (member: Member): WineProfile => ({ member, introduction: '', background: '', philosophy: '', likes: [], dislikes: [], curiousAbout: [], stories: [], tasteProfiles: [] });
 
 function ProfileList({ title, items, onEdit }: { title: string; items: string[]; onEdit: () => void }) {
   return <section className="panel profile-list"><div className="profile-card-heading"><h3>{title}</h3><EditButton label={`Redigér ${title}`} onClick={onEdit} /></div>{items.length ? <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="muted">Ikke udfyldt endnu.</p>}</section>;
@@ -107,12 +107,17 @@ export function Profiles({ current, actor, profiles, onSwitch, photoVersions, on
   }
   async function save(patch: Partial<WineProfile>) {
     setBusy(true);
-    try { if (patch.name !== undefined ? await onRename(selected, patch.name.trim()) : await onSave({ ...(baseline ?? emptyProfile(selected)), ...patch }, baseline)) setEditing(null); }
+    try { if (await onSave({ ...(baseline ?? emptyProfile(selected)), ...patch }, baseline)) setEditing(null); }
+    finally { setBusy(false); }
+  }
+  async function saveName(name: string) {
+    setBusy(true);
+    try { if (await onRename(selected, name)) setEditing(null); }
     finally { setBusy(false); }
   }
   function editor(field: Exclude<typeof editing, 'taste' | null>, title: string, multiline = true) {
     const isList = field === 'likes' || field === 'dislikes' || field === 'curiousAbout' || field === 'stories';
-    return <div className="panel profile-field"><label htmlFor={`profile-${field}`}>{title}</label>{isList && <small>Én ting pr. linje</small>}{multiline ? <textarea id={`profile-${field}`} rows={isList ? 7 : 5} value={text} onChange={event => setText(event.target.value)} /> : <input id={`profile-${field}`} maxLength={field === 'name' ? 100 : undefined} value={text} onChange={event => setText(event.target.value)} />}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy || (field === 'name' && !text.trim())} onClick={() => void save({ [field]: isList ? splitLines(text) : text })}>{busy ? 'Gemmer…' : 'Gem'}</button></div></div>;
+    return <div className="panel profile-field"><label htmlFor={`profile-${field}`}>{title}</label>{isList && <small>Én ting pr. linje</small>}{multiline ? <textarea id={`profile-${field}`} rows={isList ? 7 : 5} value={text} onChange={event => setText(event.target.value)} /> : <input id={`profile-${field}`} maxLength={field === 'name' ? 100 : undefined} value={text} onChange={event => setText(event.target.value)} />}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy || (field === 'name' && !text.trim())} onClick={() => field === 'name' ? void saveName(text.trim()) : void save({ [field]: isList ? splitLines(text) : text })}>{busy ? 'Gemmer…' : 'Gem'}</button></div></div>;
   }
   function list(field: 'likes' | 'dislikes' | 'curiousAbout', title: string) {
     return editing === field ? editor(field, title) : <ProfileList title={title} items={profile[field]} onEdit={() => beginEdit(field)} />;
