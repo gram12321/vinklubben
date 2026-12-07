@@ -1,10 +1,12 @@
 # Vinklubben
 
-A phone-friendly trip site for four wine-club members to share wine experiences, follow trip plans, taste wine, and keep a friendly score.
+A phone-friendly trip site for the four original wine-club members to share wine experiences, follow trip plans, taste wine, and keep a friendly score.
 
 ## Current prototype
 
-The React and TypeScript app stores shared events, activities, wines, guesses, tastings, cellar entries, and member profiles in Supabase. It includes a trip plan, wine sheets and scoring, a shared cellar, and editable member profiles.
+The React and TypeScript app supports additional people and multiple groups. In the selected group, people share events, activities, group-level and event wines, guesses, tastings, a cellar, and member wine profiles. People can create groups or join a listed group.
+
+The main navigation opens Forside, Event, Vin, Kælder, and Stillingen; the Vin page is titled Smagte vine. The camera action starts a wine entry. The user menu links to Vinprofiler and Person og billeder and lets a person switch groups.
 
 The app has no login or access control. Member selection is local to each browser and is not authentication. Anyone with the public Supabase project details can read and change shared records. See [current project facts](docs/WorkingDocs/PROJECT_INFO.md) and [product decisions](docs/WorkingDocs/design.md) before changing this model.
 

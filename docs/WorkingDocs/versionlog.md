@@ -35,7 +35,138 @@ Keep a short single-commit entry to a few lines. Omit empty Notes sections.
 
 ---
 
-The earlier history was backfilled through 0.0012; the committed 0.00014 documentation update was added afterward. No Git tags were present at review, so these labels are commit labels rather than verified public releases.
+Entries are based on reviewed commits and patches. Version labels reproduce commit-subject labels; they are not public release claims or Git tags.
+
+## Version 0.00022 — Profile and person pages with shared charts
+**Date:** 2026-12-07 | **Commit(s):** 21ab748b092bf34eb70ebf5a2f72011e9ff51ae4 (2026-12-07) | **Diff:** 11 files, +152/-147 lines
+
+### Summary
+- Renamed the event and standings pages and updated the home links and navigation labels to match.
+- Organized member wine profiles into sections and extracted a shared radar visualization for profiles and tastings.
+
+### Changes
+- src/events/EventPage.tsx and src/scores/StandingsPage.tsx — replaced the older page module names.
+- src/profiles/Profiles.tsx — organize profile content into about, preferences, taste profiles, and stories.
+- src/home/HomePage.tsx and src/ui/Navigation.tsx — update destinations to the renamed event and standings pages.
+- src/ui/Radar.tsx and src/wines/WineSheet.tsx — shared radar chart implementation between wine and profile views.
+- AGENTS.md — added language and naming guidance for code and user-facing text.
+
+## Version 0.00021 — Event deletion and navigation cleanup
+**Date:** 2026-12-07 | **Commit(s):** 8b95e51203b5beedd25471e4241991375a4d648f (2026-12-07) | **Diff:** 10 files, +88/-17 lines
+
+### Summary
+- Added guarded event deletion that removes the event's activities, wines, guesses, and tastings while retaining cellar entries.
+- Put group switching and person/profile links in the user menu and made past-event activity cards start collapsed.
+
+### Changes
+- src/data/sharedTrip.ts and src/events/PlanPage.tsx — call the event-delete operation and expose the action.
+- supabase/event_deletion.sql, supabase/schema.sql, and supabase/person_groups_migration.sql — define the guarded deletion function for new and existing setups.
+- src/ui/Navigation.tsx and docs/WorkingDocs/PROJECT_INFO.md — update navigation and explain the SQL setup.
+
+### Notes
+- Integrated by merge commit 3159d195870520a3ed5485458900165111f4cbb8; the merge is not counted again in patch totals.
+
+## Version 0.00020 — People, groups, and group-level wines
+**Date:** 2026-12-07 | **Commit(s):** 1a3434a4def00592ee48cdef1ca93356757f7909 (2026-12-07), 337cd999c4330a76905fad8da1297c0b1f07c0be (2026-12-07) | **Diff:** 26 files, +705/-217 lines
+
+### Summary
+- Replaced the fixed four-name selector with stable person, group, and membership records. People can create groups, join listed groups, and belong to multiple groups.
+- Added group-level wines and normalized profile/cellar data with ordered migration files and record-link checks.
+
+### Changes
+- src/shared/types.ts, src/shared/people.tsx, src/ui/Identity.tsx, src/profiles/Profiles.tsx, and src/data/sharedTrip.ts — represent people and groups by stable IDs and support person/group selection and editing.
+- src/App.tsx — load records for the selected group; group membership does not create authentication or private access.
+- src/wines/Forms.tsx and src/wines/WinesPage.tsx — allow wines to be associated with the group, an event, or an activity.
+- supabase/schema.sql, supabase/person_groups_migration.sql, and supabase/migrations/ — create the group-scoped schema, migrate the original single-club records, normalize profile/cellar fields, and validate record relationships.
+- docs/WorkingDocs/PROJECT_INFO.md — document the people/group model and SQL migration path.
+
+### Notes
+- Commit 337cd999c4330a76905fad8da1297c0b1f07c0be has no version label in its subject and is grouped here because it completes the people/group data model. Merge commit ecb7abc2b84ac854d7c34f900e000884f1ee67dd is not counted in patch totals.
+
+## Version 0.00019 — Form input and tasting-score refinements
+**Date:** 2026-12-07 | **Commit(s):** 6b2f97da1cfec1e231ea33ad31e4009430122b12 (2026-12-07) | **Diff:** 8 files, +75/-29 lines
+
+### Summary
+- Made tasting-note presence independent from its optional intensity rating and separated note-agreement points from intensity points.
+- Added automatic saving while members adjust their six characteristic guesses and refined wine form controls.
+
+### Changes
+- src/shared/types.ts, src/wines/Forms.tsx, and src/wines/WineSheet.tsx — store a selected note without requiring an intensity and display the updated form state.
+- src/scores/scoring.ts — award note selection and intensity separately, including the under-one-third penalty.
+- docs/WorkingDocs/design.md — distinguish note selection from the optional intensity rating.
+
+## Version 0.00018 — Rename Jonathan to Kong C
+**Date:** 2026-12-07 | **Commit(s):** a3050f473fa5a9715c4fb8bae4bffb39676dceb4 (2026-12-07) | **Diff:** 11 files, +31/-20 lines
+
+### Summary
+- Changed the member's displayed name and profile image keys from Jonathan to Kong C.
+- Updated score text and photo-storage policies to use the new name and asset paths.
+
+### Changes
+- src/shared/catalog.ts, src/profiles/memberPhotos.ts, src/scores/scoring.ts, and profile assets — update member labels and images.
+- supabase/schema.sql and supabase/member_photo_storage.sql — update member validation and photo paths.
+- docs/WorkingDocs/design.md — update the original member name and record the person/group model.
+
+### Notes
+- Binary image renames are excluded from the text-line totals.
+
+## Version 0.00017a — Wine-sheet grape guess fix
+**Date:** 2026-12-04 | **Commit(s):** 44bf3472865622a3e047c914754c5b5b320efba3 (2026-12-04) | **Diff:** 2 files, +9/-3 lines
+
+### Summary
+- Kept a member's saved grape guess visible in the blind-wine facts view when the grape fact was already known, and adjusted its styling.
+
+### Changes
+- src/wines/WineSheet.tsx and src/css/app.css — display and style the saved grape guess beside the known fact.
+
+## Version 0.00017 — Unified scoring and contextual grape picker
+**Date:** 2026-12-04 | **Commit(s):** 2bfe9beb3c00bbb953ac9ea3bb6c64991c884c60 (2026-12-04) | **Diff:** 12 files, +305/-60 lines
+
+### Summary
+- Applied placement-plus-distance scoring across comparable numeric categories, including price, and kept the unanimous exact-match award consistent.
+- Added common grape blends and a picker that prioritizes grape and blend suggestions by country, region, and wine type.
+
+### Changes
+- src/scores/scoring.ts — score fixed fact pools, grape answers, and numeric distance categories with explanations for individual awards.
+- src/wines/wineCatalog.ts and src/wines/GrapePicker.tsx — add blend presets, contextual suggestions, and editable grape entry.
+- src/wines/WineFields.tsx, src/wines/Forms.tsx, and src/wines/WineSheet.tsx — use the grape picker for wine facts and guesses.
+- docs/WorkingDocs/design.md — record the updated grape answers and scoring principles.
+
+### Notes
+- Integrated by merge commit d5933ccf5cffe95bbeab05119ec5b4ac843c9ef2; the merge is not counted again in patch totals.
+
+## Version 0.00016 — One characteristic rating source
+**Date:** 2026-12-04 | **Commit(s):** b40f9df34b61dcd1720d340cde46f2e22b2a7754 (2026-12-04) | **Diff:** 7 files, +39/-23 lines
+
+### Summary
+- Removed the duplicate characteristic rating from tastings. Members now enter their six characteristic assessments once under their guesses, and those values also supply the chart averages.
+
+### Changes
+- src/shared/types.ts and src/wines/Forms.tsx — remove tasting-level characteristic fields and use the single assessment input.
+- src/wines/WineSheet.tsx and src/scores/scoring.ts — use the same submitted values for chart overlays and characteristic scoring.
+- docs/WorkingDocs/design.md — document that characteristic assessments are entered once.
+
+### Notes
+- Integrated by merge commit d55c8703fb30057314427f6ac76cf059acfb0acf; the merge is not counted again in patch totals.
+
+## Version 0.00014a — Clarify the cleanup-review prompt
+**Date:** 2026-12-03 | **Commit(s):** bb94caad3d3522657133e4026a6452ceba31dd82 (2026-12-03) | **Diff:** 2 files, +13/-2 lines
+
+### Summary
+- Replaced the cleanup prompt's placeholder scope with the requested scope and linked the code-cleanup skill.
+
+### Changes
+- docs/WorkingDocs/cleanup-review-prompt.md and docs/WorkingDocs/versionlog.md — make the cleanup prompt directly usable and explain the history backfill.
+
+## Version 0.00015 — Camera shortcut for wine entry
+**Date:** 2026-12-03 | **Commit(s):** f08e495e52202744c7d71dc3ce3f809eb0d221b6 (2026-12-03) | **Diff:** 4 files, +11/-6 lines
+
+### Summary
+- Added a camera action to the bottom navigation that opens a new wine form with the captured photo.
+
+### Changes
+- src/ui/Navigation.tsx and src/App.tsx — connect camera capture to wine creation.
+- src/wines/Forms.tsx and src/css/app.css — load the selected image into the new-wine form.
 
 ## Version 0.00014 — Documentation boundaries and status refresh
 **Date:** 2026-12-03 | **Commit(s):** c0bfb0f515ce009437c29006e7409ee9996547e9 | **Diff:** 12 files, +378/-144 lines
@@ -48,6 +179,17 @@ The earlier history was backfilled through 0.0012; the committed 0.00014 documen
 - AGENTS.md, readme.md, skills/vinklubben-project/SKILL.md, and the documentation-maintenance skill — aligned agent entry points and project model.
 - docs/WorkingDocs/design.md, PROJECT_INFO.md, CONTEXT.md, documentation-workflow.md, cleanup-review-prompt.md, and versionlog.md — separated product decisions, implementation facts, vocabulary, and committed history.
 - docs/Vinklub_Aarhus_4-6_december_2026.md and docs/Personlig_vinprofil.md — clarified that these are time-bound or personal references, not app authority.
+
+## Version 0.00013 — Add wine type to member guesses
+**Date:** 2026-12-03 | **Commit(s):** ab7f56e064137edbf8b2cbf98fb18af08b6c6d6a (2026-12-03) | **Diff:** 4 files, +7/-6 lines
+
+### Summary
+- Added wine type as a member guess and included correct type guesses in scoring.
+
+### Changes
+- src/shared/types.ts and src/scores/scoring.ts — add the optional wine-type guess and score it as Type.
+- src/wines/WineSheet.tsx and src/wines/Forms.tsx — let members enter type guesses for blind wines and clarify the characteristic section labels.
+
 ## Version 0.0012 — Compact plan display
 **Date:** 2026-12-03 | **Commit(s):** a303ee432fd53636a2e66898ee1c7e3a52667c69 | **Diff:** 2 files, +3/-3 lines
 

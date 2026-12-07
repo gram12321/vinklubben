@@ -4,11 +4,11 @@ This page records current repository and implementation facts from the checkout.
 
 ## Current application
 
-The project is a Vite application using React and TypeScript. The browser app provides home, trip plan, wine, scores, cellar, and profile views. It loads and saves shared events, activities, wines, guesses, tastings, cellar records, and member profiles through Supabase.
+The project is a Vite application using React and TypeScript. Its main navigation opens Forside, Event, Vin, Kælder, and Stillingen; the Vin page is titled Smagte vine. A camera action starts a wine entry. The user menu opens Vinprofiler and Person og billeder and allows switching groups. The app loads and saves events, activities, wines, guesses, tastings, cellar records, and wine profiles through Supabase.
 
-A person is selected in browser localStorage; groups are selected separately. People, groups, and memberships have stable IDs, and a person can change their shared display name and join multiple groups. Group names are not unique. Selection is not authentication. The database and Storage policies allow anonymous public access through the public client key; anyone who has the configured project URL and public key can read or change shared trip data. The app has no private member boundary and does not queue edits offline.
+The identity flow lets a visitor choose or create a person, then choose a group, create one, or join a listed group. Person, group, and membership records use stable IDs; a person can join multiple groups, and group names need not be unique. The Person og billeder view can edit the selected person's display name. The selected person ID is stored in browser localStorage; group selection is made on each visit. Neither selection nor membership authenticates a person or restricts access. The database and Storage policies allow anonymous public access through the public client key; anyone with the configured project URL and public key can read and change shared data. There are no invitations, roles, or private member boundary, and edits are not queued offline.
 
-Wine guesses and tastings are stored separately from wine facts. Wine deletion uses a dedicated Supabase function and checks the expected wine data before deleting the wine and its related records. Event deletion checks group membership and the expected event before deleting its activities, wines, guesses, and tastings; cellar records remain. Shared record writes compare the previous record to reject stale edits.
+Wine facts, member guesses, and tastings are separate records. Wines may be attached to a group, event, or activity. A blind marker displays known facts in a Facit column and the selected person's guess separately; known facts are visible, and the detail view can show everyone's contributions. It does not implement a timed reveal. Wine deletion uses a dedicated Supabase function and compares the expected wine data before deleting it and its guesses and tastings. Event deletion checks group membership and the expected event before deleting its activities, event wines, guesses, and tastings. Cellar entries remain; the optional link to a deleted wine is cleared. Shared record writes compare the previous record to reject stale edits.
 
 ## Current scoring behavior
 
@@ -17,44 +17,49 @@ The source of truth for these formulas is [scoring.ts](../../src/scores/scoring.
 - Type, country, region, and producer award fixed pools of 1, 3, 5, and 10 points, split among correct guesses; no minimum guess count applies.
 - Grape facts award 5 points shared among correct single-grape or blend answers. Single-grape answers are reduced by extra wrong grapes; multi-grape answers award 3 points for the first correct grape plus 1 per additional correct grape, divided by 1 plus the number of wrong grapes. Extra grapes alongside a correct blend are scored separately.
 - NV awards 3 points split among correct answers.
-- Vintage and oak guesses need at least two values. Price needs at least two numeric guesses and a positive fact price. All exact answers earn 5 points each. Otherwise, each gets 1 placement point per farther answer plus distance points (furthest error minus own error); the combined award is capped at 10. Price distance is scaled by 10 divided by the fact price.
-- Characteristic guesses are compared with the average submitted value. At least three are required unless all submitted values match, in which case each receives 5 points.
-- A selected tasting note earns 1 point when at least two members select it. Equal intensity across those members earns 5 additional points each; otherwise, at least three intensity ratings are required for capped placement and distance points against their average.
+- Vintage, oak, and price use placement plus distance points, capped at 10. At least two valid guesses are required; all exact guesses earn 5 points each. Otherwise, each answer earns one placement point per farther answer plus the furthest error minus its own error. Price requires a positive fact price and scales the distance component by 10 divided by that price.
+- Characteristic guesses are compared with their submitted average. Two or more identical guesses earn 5 points each; otherwise, at least three guesses are required for placement and distance points.
+- A tasting-note selection earns +1 for each selecting member if at least two members choose it and they make up at least one third of submitted tastings. When at least three tastings exist, a note selected by less than one third gives -1 to each selector. Note selection is separate from optional intensity: two or more identical intensity ratings earn 5 points each; otherwise, at least three ratings are required for placement and distance points against their average.
 - Point-giving activities use places 1–4 with awards of 10, 5, 3, and 1. Tied members share the points for the occupied places; the next rank advances past the tie.
 
 These are descriptions of the current code. Confirmed product scoring direction belongs in [design.md](design.md).
 
 ## Data and setup
 
-Database changes now use ordered SQL files under [supabase/migrations](../../supabase/migrations/). The remote project had no recorded migrations before this transition; its current group-scoped schema is recorded as the baseline, followed by profile/cellar cleanup, record-link validation, and cleanup of stale cellar-to-wine links. For existing databases, apply future migrations through Supabase's migration workflow so each applied version is recorded. Do not rerun the one-time setup or person/group migration scripts on an initialized database.
+Database changes use ordered SQL files under [supabase/migrations](../../supabase/migrations/). The baseline migration verifies that the group-scoped tables and group_id exist. The next migration normalizes profile and cellar data and installs record-link checks; the latest migration removes stale cellar-to-wine links and clears a link when its wine is deleted. The presence of these files does not establish which migrations have been applied to a remote project. Check that project's Supabase migration history before applying changes.
 
 Profile display names are stored only in `vinklubben_people.name`. A database trigger validates that record members and event/activity/wine relationships refer to the same group, and prevents deleting a parent record while dependent records remain. The cellar keeps its own wine facts; its optional link to a tasted wine is cleared if that wine is deleted.
 
 The browser reads VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from .env.local. Restart Vite after changing them. Do not place a service-role key or other server secret in a VITE_ variable; browser code must use only the public key.
 
-Choose exactly one database setup path: for an empty database run [schema.sql](../../supabase/schema.sql); for an existing single-club installation run the one-time [person and group migration](../../supabase/person_groups_migration.sql) instead. Both define the group-scoped records, people, groups, memberships, and write/delete functions. For an existing group-enabled installation, run [event deletion SQL](../../supabase/event_deletion.sql) to add event deletion. Then run [member photo SQL](../../supabase/member_photo_storage.sql). The existing-data migration maps the original four members and moves shared records into Vinklubben in one transaction. It stops on unknown members, conflicting records, or old Jonathan photos without corresponding Kong C photos. Review and back up the shared data and photos before applying it. Neither script is evidence that the remote database has been updated.
+Choose one bootstrap path for the database:
 
-After either setup path, apply the ordered files in [supabase/migrations](../../supabase/migrations/) through Supabase's migration system. This records the baseline and applies the current profile/cellar normalization and record-link checks. The baseline file assumes the chosen setup path has already created the group-scoped tables.
+- For an empty database, run [schema.sql](../../supabase/schema.sql).
+- For an existing pre-group single-club database, run the one-time [person and group migration](../../supabase/person_groups_migration.sql) instead. It converts the existing records to stable person IDs and scopes them to Vinklubben. It aborts on unknown members, conflicting records, or legacy Jonathan photos without matching Kong C photos. Review and back up shared records and photos before applying it.
+- For a database that is already group-enabled, do not rerun either bootstrap script. If it predates event deletion, first confirm that the function is missing, then use [event_deletion.sql](../../supabase/event_deletion.sql).
+
+Apply [member photo SQL](../../supabase/member_photo_storage.sql) to enable uploaded profile photos. After the chosen setup, track the ordered migration files through Supabase's migration workflow. The baseline checks that the setup created the required group-scoped tables. Do not rerun setup or person/group migration scripts on an initialized database. These scripts document setup; they do not prove that a remote database has been updated.
 
 The app uses separate round 1 identification photos and round 2 in-app avatars. Default member portraits and the group photo are build assets under src/assets/. Member-uploaded photos use the public member-profiles Storage bucket. Apply [member_photo_storage.sql](../../supabase/member_photo_storage.sql) to the configured Supabase project before expecting photo uploads to persist across devices. The SQL limits uploads to paths for existing person IDs and two photo purposes, a 5 MB file size, and image MIME types. This follows the anonymous public access model.
 
-The app requires a network connection to load and save shared data. It refreshes shared records every 10 seconds. Local storage keeps only the selected person ID; trip records are stored in Supabase. Group selection is made on each visit.
+The app requires a network connection to load and save shared data. It refreshes the directory and selected group's records every 10 seconds. Local storage keeps only the selected person ID; records are stored in Supabase. Group selection is made on each visit.
 
 ## Repository map
 
 | Area | Purpose |
 |---|---|
 | [src/App.tsx](../../src/App.tsx) | App state, page selection, shared-data loading and user actions. |
-| [src/shared](../../src/shared/) | Member, wine, event, activity, tasting, cellar, profile types and catalog data. |
+| [src/shared](../../src/shared/) | Person, group, membership, wine, event, activity, tasting, cellar, and profile types; catalogs and person-name lookup. |
 | [src/data/sharedTrip.ts](../../src/data/sharedTrip.ts) | Supabase reads and record save/delete operations. |
-| [src/events](../../src/events/) | Event and activity forms and trip-plan presentation. |
-| [src/wines](../../src/wines/) | Wine forms, fields, list, facts, guesses, and tastings. |
+| [src/events](../../src/events/) | Event and activity forms and event presentation. |
+| [src/wines](../../src/wines/) | Wine forms, contextual grape picker, list, facts, guesses, and tastings. |
 | [src/scores](../../src/scores/) | Point calculations and standings presentation. |
+| [Radar visualization](../../src/ui/Radar.tsx) | Shared radar chart for wine tastings and member taste profiles. |
 | [src/cellar](../../src/cellar/) | Shared cellar forms and grouped inventory presentation. |
 | [src/profiles](../../src/profiles/) | Member profiles and separate profile photo purposes. |
 | [src/home](../../src/home/) | Home page and shared site images. |
 | [src/ui](../../src/ui/) | Navigation, identity selection, avatars, and small shared controls. |
-| [supabase](../../supabase/) | SQL setup for shared records and profile-photo storage. |
+| [supabase](../../supabase/) | Database bootstrap, one-time person/group migration, event deletion, Storage setup, and ordered SQL migrations. |
 | [WorkingDocs](.) | Product direction, current facts, terms, and documentation workflow. |
 
 Exact record shapes and behavior belong to the TypeScript source and SQL, not duplicated tables in this inventory.

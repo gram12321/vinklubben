@@ -7,6 +7,8 @@
 .wine-price-filter input[type=range]{width:100%;height:22px;margin:0;accent-color:#496d4e}
 .wine-price-scale{display:flex;justify-content:space-between;color:#899587;font-size:.64rem;font-weight:400}
 .wine-count{font-size:.72rem;color:#788878;margin:8px 0}
+.wine-filter-toggle{margin:0 0 8px}
+.wine-event-choices{margin:0 0 14px}
 .event-switch{display:flex;align-items:end;gap:12px;margin:-13px 0 14px}
 .event-switch label{display:grid;gap:4px;font-size:.7rem;font-weight:700;color:#425447}
 .event-switch select{min-width:190px;min-height:36px;border:1px solid #d9e0d5;border-radius:5px;background:#fff;padding:6px 30px 6px 10px;color:#304336;font-size:.78rem}

@@ -17,7 +17,7 @@ The current app shares trip records through Supabase with anonymous public read/
 
 - Check source before assuming routes, frameworks, packages, folders, data models, tests, or scripts.
 - Keep UI, product behavior, and external data access in clear ownership areas when the implementation warrants it.
-- Four members should be able to use the experience comfortably from phones. Use accessible touch targets, readable layouts, and clear save/error feedback appropriate to the feature.
+- The four original members and additional group members should be able to use the experience comfortably from phones. Use accessible touch targets, readable layouts, and clear save/error feedback appropriate to the feature.
 - Separate a confirmed decision, an open question, an approved plan, and implementation evidence. Code behavior does not by itself establish that a product rule is final.
 - Do not claim a feature or verification based on a design document alone.
 

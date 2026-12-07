@@ -1,0 +1,3 @@
+.wine-detail-tabs{overflow-x:auto;scrollbar-width:thin}
+.wine-detail-tabs button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:680px){.wine-detail-tabs button{padding:12px 10px;font-size:.8rem}}

@@ -16,7 +16,7 @@ Use the number to communicate scope and uncertainty, not confidence or effort. F
 
 ## Project direction and current model
 
-- Vinklubben is a phone-first trip companion for four members. The intended experience includes trip planning, shared wine experiences and tastings, member profiles, and friendly price guessing.
+- Vinklubben is a phone-first trip companion for its four original members. The app also supports additional people and multiple groups; the intended experience includes trip planning, shared wine experiences and tastings, member profiles, a shared cellar, and friendly price guessing.
 - The current application is a React and TypeScript Vite app. Supabase is already used for shared trip records and profile photos; do not describe it as a future candidate.
 - Current shared records use anonymous public read/write access. Choosing a member in the browser is not authentication or an access boundary. Do not add login, private access controls, or another data service by assumption.
 - Keep phone use central. Current access, sharing, and offline behavior are documented in [project information](docs/WorkingDocs/PROJECT_INFO.md); product direction and unresolved choices belong in [design](docs/WorkingDocs/design.md).
