@@ -12,7 +12,7 @@ create policy "Read Vinklubben member photos"
   on storage.objects for select to anon, authenticated
   using (
     bucket_id = 'member-profiles'
-    and name ~ '^(lars|jonathan|steffensen|gram)/(identification|app)$'
+    and name ~ '^(lars|kong-c|steffensen|gram)/(identification|app)$'
   );
 
 drop policy if exists "Upload Vinklubben member photos" on storage.objects;
@@ -20,7 +20,7 @@ create policy "Upload Vinklubben member photos"
   on storage.objects for insert to anon, authenticated
   with check (
     bucket_id = 'member-profiles'
-    and name ~ '^(lars|jonathan|steffensen|gram)/(identification|app)$'
+    and name ~ '^(lars|kong-c|steffensen|gram)/(identification|app)$'
   );
 
 drop policy if exists "Replace Vinklubben member photos" on storage.objects;
@@ -28,9 +28,9 @@ create policy "Replace Vinklubben member photos"
   on storage.objects for update to anon, authenticated
   using (
     bucket_id = 'member-profiles'
-    and name ~ '^(lars|jonathan|steffensen|gram)/(identification|app)$'
+    and name ~ '^(lars|kong-c|steffensen|gram)/(identification|app)$'
   )
   with check (
     bucket_id = 'member-profiles'
-    and name ~ '^(lars|jonathan|steffensen|gram)/(identification|app)$'
+    and name ~ '^(lars|kong-c|steffensen|gram)/(identification|app)$'
   );

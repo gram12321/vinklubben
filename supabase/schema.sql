@@ -81,7 +81,7 @@ declare
 begin
   if p_id is null or length(p_id) not between 1 and 200
     or p_member is null
-    or p_member not in ('Lars', 'Jonathan', 'Steffensen', 'Gram')
+    or p_member not in ('Lars', 'Kong C', 'Steffensen', 'Gram')
     or p_expected is null or jsonb_typeof(p_expected) <> 'object'
   then
     raise exception 'Invalid wine deletion';

@@ -8,7 +8,7 @@ import { grapeBlends } from './wineCatalog';
 import { OakSlider } from './WineFields';
 
 type RatingSeries = { name: string; color: string; values: (number | null)[] };
-const memberColors: Record<Member, string> = { Lars: '#b66345', Jonathan: '#527fa0', Steffensen: '#8a6aab', Gram: '#c18a2e' };
+const memberColors: Record<Member, string> = { Lars: '#b66345', 'Kong C': '#527fa0', Steffensen: '#8a6aab', Gram: '#c18a2e' };
 const familyColors = ['#a97895', '#c99f20', '#d6a64c', '#e6b96b', '#b94750', '#703b50', '#895c50', '#a56a45', '#64815b', '#786553', '#89847a', '#75695d', '#655651'];
 const characteristicColors: Record<(typeof characteristics)[number], string> = { Syre: '#c99f20', Aroma: '#d6a052', Fylde: '#bd764b', Krydderi: '#a94e4e', Sødme: '#a75d77', Tannin: '#806078' };
 const noteFamilies = noteGroups.flatMap((origin, originIndex) => origin.families.map(family => ({ name: family.name, notes: family.notes as readonly string[], primary: originIndex === 0 }))).map((family, index) => ({ ...family, color: familyColors[index] }));
@@ -157,7 +157,7 @@ export function WineSheet({ wine, previewMember, previewTasting, guess, onGuessC
         const factBlend = grapeBlends.find(blend => blend.id === wine.facts.grapeBlend);
         const blendLabel = factBlend?.label ?? wine.facts.grapeBlend;
         const visibleGrapes = (wine.facts.grapes ?? []).filter(grape => !factBlend?.grapes.some(base => base.toLocaleLowerCase('da-DK') === grape.toLocaleLowerCase('da-DK')));
-        const displayValue = isGrapes ? [...(blendLabel ? [blendLabel] : []), ...visibleGrapes].join(', ') : value ?? '';
+        const displayValue = isGrapes ? [...(blendLabel ? [blendLabel] : []), ...visibleGrapes].join(', ') : typeof value === 'string' ? value : '';
         const known = isGrapes ? Boolean(wine.facts.grapeBlend || wine.facts.grapes?.length) : typeof value === 'string' && Boolean(value.trim());
         const factValue = key === 'oakMonths' ? Number(value) > 36 ? `${Number(value) / 12} år` : `${value ?? ''} måneder` : key === 'price' ? `${displayValue} kr.` : displayValue;
         const guessedValue = key === 'grapes' ? undefined : guess[key];

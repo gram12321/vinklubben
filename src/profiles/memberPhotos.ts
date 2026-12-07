@@ -1,7 +1,7 @@
 import gramIdentification from '../assets/profiles/gram-identification.jpg';
 import gramApp from '../assets/profiles/gram-app.jpg';
-import jonathanIdentification from '../assets/profiles/jonathan-identification.jpg';
-import jonathanApp from '../assets/profiles/jonathan-app.jpg';
+import kongCIdentification from '../assets/profiles/kong-c-identification.jpg';
+import kongCApp from '../assets/profiles/kong-c-app.jpg';
 import larsIdentification from '../assets/profiles/lars-identification.jpg';
 import larsApp from '../assets/profiles/lars-app.jpg';
 import steffensenIdentification from '../assets/profiles/steffensen-identification.jpg';
@@ -13,7 +13,7 @@ export type PhotoVersions = Partial<Record<Member, Partial<Record<ProfilePhotoPu
 
 const defaults: Record<Member, Record<ProfilePhotoPurpose, string>> = {
   Lars: { identification: larsIdentification, app: larsApp },
-  Jonathan: { identification: jonathanIdentification, app: jonathanApp },
+  "Kong C": { identification: kongCIdentification, app: kongCApp },
   Steffensen: { identification: steffensenIdentification, app: steffensenApp },
   Gram: { identification: gramIdentification, app: gramApp },
 };
@@ -21,6 +21,7 @@ const defaults: Record<Member, Record<ProfilePhotoPurpose, string>> = {
 const storageUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const bucket = 'member-profiles';
+const storageMemberKey = (member: Member) => member === 'Kong C' ? 'kong-c' : member.toLowerCase();
 
 export function defaultMemberPhoto(member: Member, purpose: ProfilePhotoPurpose): string {
   return defaults[member][purpose];
@@ -29,7 +30,7 @@ export function defaultMemberPhoto(member: Member, purpose: ProfilePhotoPurpose)
 export function uploadedMemberPhoto(member: Member, purpose: ProfilePhotoPurpose, version?: number): string | null {
   if (!storageUrl || !publishableKey) return null;
   const cacheBust = version ? `?v=${version}` : '';
-  return `${storageUrl}/storage/v1/object/public/${bucket}/${member.toLowerCase()}/${purpose}${cacheBust}`;
+  return `${storageUrl}/storage/v1/object/public/${bucket}/${storageMemberKey(member)}/${purpose}${cacheBust}`;
 }
 
 export async function uploadMemberPhoto(member: Member, purpose: ProfilePhotoPurpose, file: File): Promise<number> {
@@ -39,7 +40,7 @@ export async function uploadMemberPhoto(member: Member, purpose: ProfilePhotoPur
   }
   if (file.size > 5 * 1024 * 1024) throw new Error('Billedet må højst fylde 5 MB.');
 
-  const path = `${member.toLowerCase()}/${purpose}`;
+  const path = `${storageMemberKey(member)}/${purpose}`;
   const response = await fetch(`${storageUrl}/storage/v1/object/${bucket}/${path}?cacheControl=0`, {
     method: 'POST',
     headers: {

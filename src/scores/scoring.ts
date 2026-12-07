@@ -127,7 +127,12 @@ export function pointAwards(trip: Trip): PointAward[] {
     const tastings = members.flatMap(member => wine.tastings[member] ? [{ member, tasting: wine.tastings[member]! }] : []);
     for (const note of notes) {
       const attempts = tastings.flatMap(({ member, tasting }) => typeof tasting.notes[note] === 'number' ? [{ member, value: tasting.notes[note]! }] : []);
-      if (attempts.length < 2) continue;
+      if (attempts.length < 2) {
+        if (tastings.length >= 3 && attempts.length > 0 && attempts.length / tastings.length < 1 / 3) {
+          for (const item of attempts) add(item.member, wine.name, note, -1, `Kun ${attempts.length} af ${tastings.length} medlemmer har valgt smagsnoten, under en tredjedel: -1 strafpoint.`);
+        }
+        continue;
+      }
       const average = attempts.reduce((sum, item) => sum + item.value, 0) / attempts.length;
       const unanimousRating = attempts.every(item => item.value === attempts[0].value);
       const errors = attempts.map(item => Math.abs(item.value - average));
@@ -136,7 +141,9 @@ export function pointAwards(trip: Trip): PointAward[] {
         const strengthPoints = unanimousRating ? 5 : attempts.length >= 3 ? result.points : 0;
         const others = attempts.filter(attempt => attempt.member !== item.member).map(attempt => attempt.member).join(', ');
         const distanceExplanation = unanimousRating ? `Alle har vurderet styrken til ${format(item.value)}: 5 point for enighed.` : attempts.length >= 3 ? `Gennemsnit ${format(average)}, din afstand ${format(errors[index])}, største afstand ${format(Math.max(...errors))}: ${result.placement} placeringspoint + ${format(result.distance)} afstandspoint = ${format(strengthPoints)} point (højst 10).` : 'To forskellige styrker giver ingen placerings- eller afstandspoint.';
-        add(item.member, wine.name, note, 1 + strengthPoints, `Smagsnoten er også valgt af ${others}: 1 point. ${distanceExplanation}`);
+        const notePoints = attempts.length / tastings.length >= 1 / 3 ? 1 : tastings.length >= 3 ? -1 : 0;
+        const noteExplanation = notePoints > 0 ? `Smagsnoten er også valgt af ${others}: 1 point.` : notePoints < 0 ? `Kun ${attempts.length} af ${tastings.length} medlemmer har valgt smagsnoten, under en tredjedel: -1 strafpoint.` : `Smagsnoten er valgt af ${attempts.length} af ${tastings.length} medlemmer: 0 point for noten.`;
+        add(item.member, wine.name, note, notePoints + strengthPoints, `${noteExplanation} ${distanceExplanation}`);
       });
     }
   }
