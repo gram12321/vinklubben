@@ -43,8 +43,6 @@ from (values ('lars','Lars'),('kong-c','Kong C'),('steffensen','Steffensen'),('g
 insert into public.vinklubben_groups values ('vinklubben','Vinklubben');
 insert into public.vinklubben_memberships select 'vinklubben', id from public.vinklubben_people;
 
-update public.vinklubben_records set data=data-'name' where kind='profile' and data ? 'name';
-
 alter table public.vinklubben_records add column group_id text not null default 'vinklubben' references public.vinklubben_groups(id);
 alter table public.vinklubben_records alter column group_id drop default;
 alter table public.vinklubben_records drop constraint vinklubben_records_pkey;
@@ -106,7 +104,19 @@ begin
 end $$;
 revoke all on function public.vinklubben_delete_wine(text,text,text,jsonb) from public;
 grant execute on function public.vinklubben_delete_wine(text,text,text,jsonb) to anon, authenticated;
-
+create or replace function public.vinklubben_delete_event(p_group_id text, p_id text, p_member text, p_expected jsonb) returns boolean language plpgsql security definer set search_path='' as $$
+declare current_data jsonb;
+begin
+  if p_id is null or length(p_id) not between 1 and 200 or p_expected is null or jsonb_typeof(p_expected) <> 'object' or not exists (select 1 from public.vinklubben_memberships where group_id=p_group_id and person_id=p_member) then raise exception 'Invalid event deletion'; end if;
+  select data into current_data from public.vinklubben_records where group_id=p_group_id and kind='event' and id=p_id for update;
+  if not found or current_data <> p_expected then return false; end if;
+  delete from public.vinklubben_records where group_id=p_group_id and kind in ('guess','tasting') and data->>'wineId' in (select id from public.vinklubben_records where group_id=p_group_id and kind='wine' and data->>'eventId'=p_id);
+  delete from public.vinklubben_records where group_id=p_group_id and kind in ('activity','wine') and data->>'eventId'=p_id;
+  delete from public.vinklubben_records where group_id=p_group_id and kind='event' and id=p_id;
+  return true;
+end $$;
+revoke all on function public.vinklubben_delete_event(text,text,text,jsonb) from public;
+grant execute on function public.vinklubben_delete_event(text,text,text,jsonb) to anon, authenticated;
 create function public.vinklubben_validate_record_links() returns trigger language plpgsql set search_path='' as $$
 declare linked_id text;
 begin

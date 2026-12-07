@@ -50,6 +50,13 @@ export async function loadTrip(groupId: string): Promise<Trip> {
 export function saveEvent(groupId: string, event: Event, previous?: Event): Promise<boolean> {
   return saveRecord(groupId, 'event', event.id, event, previous ?? null);
 }
+export async function deleteEvent(groupId: string, event: Event, member: Member): Promise<boolean> {
+  const response = await request('rpc/vinklubben_delete_event', {
+    method: 'POST',
+    body: JSON.stringify({ p_group_id: groupId, p_id: event.id, p_member: member, p_expected: event }),
+  });
+  return await response.json() as boolean;
+}
 export function saveActivity(groupId: string, activity: Activity, previous?: Activity): Promise<boolean> {
   return saveRecord(groupId, 'activity', activity.id, activity, previous ?? null);
 }
