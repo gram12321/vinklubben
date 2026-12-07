@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { members } from './shared/catalog';
 import { emptyTrip } from './shared/defaults';
 import { pointAwards, scores } from './scores/scoring';
@@ -26,7 +26,7 @@ function readMember(): Member | null {
 export default function App() {
   const [trip, setTrip] = useState<Trip>(emptyTrip);
   const [connected, setConnected] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const busy = useRef(false);
   const [member, setMember] = useState<Member | null>(readMember);
   const [photoVersions, setPhotoVersions] = useState<PhotoVersions>({});
   const [tab, setTab] = useState<Tab>('home');
@@ -54,16 +54,16 @@ export default function App() {
     return () => { active = false; window.clearInterval(timer); };
   }, []);
   async function saveShared(action: () => Promise<boolean>): Promise<boolean> {
-    if (busy) return false;
+    if (busy.current) { setError('En anden gemning er i gang. Prøv igen om et øjeblik.'); return false; }
     if (!connected) { setError('Ingen forbindelse til de fælles data. Prøv igen, når forbindelsen er tilbage.'); return false; }
-    setBusy(true); setError('');
+    busy.current = true; setError('');
     try {
       const success = await action();
       if (!success) { setError('En anden har ændret posten, mens du redigerede. Kopiér dine ændringer, og åbn posten igen for at prøve på ny.'); return false; }
       try { setTrip(await loadTrip()); } catch { setError('Gemt, men listen kunne ikke opdateres. Genindlæs siden for at se ændringen.'); }
       return true;
     } catch { setError('Kunne ikke gemme. Kontrollér forbindelsen, og prøv igen. Dine indtastninger står stadig i formularen.'); return false; }
-    finally { setBusy(false); }
+    finally { busy.current = false; }
   }
   const today = new Date();
   const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;

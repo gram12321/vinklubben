@@ -20,7 +20,7 @@ export type Answers = {
 };
 
 export type Tasting = {
-  notes: Partial<Record<TastingNote, number>>;
+  notes: Partial<Record<TastingNote, number | null>>;
   comment: string;
 };
 
