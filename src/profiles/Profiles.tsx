@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { characteristics, members, noteGroups, notes } from '../shared/catalog';
+import { characteristics, noteGroups, notes } from '../shared/catalog';
+import { usePeople } from '../shared/people';
 import { MemberAvatar } from '../ui/MemberAvatar';
 import { EditButton } from '../ui/EditButton';
 import { uploadMemberPhoto } from './memberPhotos';
@@ -64,7 +65,8 @@ function TasteCard({ item, editing, onChange, onEditPreferences, onEmptyClick }:
   return <article className="panel profile-taste-card"><h3>{item.name}</h3><div className="profile-taste-grid">{chart('Foretrukne karakteristika', characteristics, item.characteristics, 'characteristics')}{chart('Foretrukne smagsnoter', notes, item.notes, 'notes')}</div></article>;
 }
 
-export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUpdated, onSave }: { current: Member; profiles: WineProfile[]; onSwitch: () => void; photoVersions: PhotoVersions; onPhotoUpdated: (member: Member, purpose: ProfilePhotoPurpose, version: number) => void; onSave: (profile: WineProfile, previous?: WineProfile) => Promise<boolean> }) {
+export function Profiles({ current, actor, profiles, onSwitch, photoVersions, onPhotoUpdated, onSave, onRename }: { current: Member; actor: Member; profiles: WineProfile[]; onSwitch: () => void; photoVersions: PhotoVersions; onPhotoUpdated: (member: Member, purpose: ProfilePhotoPurpose, version: number) => void; onSave: (profile: WineProfile, previous?: WineProfile) => Promise<boolean>; onRename: (id: Member, name: string) => Promise<boolean> }) {
+  const { members, nameOf } = usePeople();
   const [selected, setSelected] = useState<Member>(current);
   const [editing, setEditing] = useState<'name' | 'introduction' | 'background' | 'philosophy' | 'likes' | 'dislikes' | 'curiousAbout' | 'stories' | 'taste' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +78,7 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   const profile = existing ?? emptyProfile(selected);
   function beginEdit(field: Exclude<typeof editing, 'taste' | null>) {
     setBaseline(existing);
-    const value = profile[field];
+    const value = field === 'name' ? nameOf(selected) : profile[field];
     setText(Array.isArray(value) ? value.join('\n') : value);
     setEditing(field);
   }
@@ -105,24 +107,24 @@ export function Profiles({ current, profiles, onSwitch, photoVersions, onPhotoUp
   }
   async function save(patch: Partial<WineProfile>) {
     setBusy(true);
-    try { if (await onSave({ ...(baseline ?? emptyProfile(selected)), ...patch }, baseline)) setEditing(null); }
+    try { if (patch.name !== undefined ? await onRename(selected, patch.name.trim()) : await onSave({ ...(baseline ?? emptyProfile(selected)), ...patch }, baseline)) setEditing(null); }
     finally { setBusy(false); }
   }
   function editor(field: Exclude<typeof editing, 'taste' | null>, title: string, multiline = true) {
     const isList = field === 'likes' || field === 'dislikes' || field === 'curiousAbout' || field === 'stories';
-    return <div className="panel profile-field"><label htmlFor={`profile-${field}`}>{title}</label>{isList && <small>Én ting pr. linje</small>}{multiline ? <textarea id={`profile-${field}`} rows={isList ? 7 : 5} value={text} onChange={event => setText(event.target.value)} /> : <input id={`profile-${field}`} value={text} onChange={event => setText(event.target.value)} />}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy} onClick={() => void save({ [field]: isList ? splitLines(text) : text })}>{busy ? 'Gemmer…' : 'Gem'}</button></div></div>;
+    return <div className="panel profile-field"><label htmlFor={`profile-${field}`}>{title}</label>{isList && <small>Én ting pr. linje</small>}{multiline ? <textarea id={`profile-${field}`} rows={isList ? 7 : 5} value={text} onChange={event => setText(event.target.value)} /> : <input id={`profile-${field}`} maxLength={field === 'name' ? 100 : undefined} value={text} onChange={event => setText(event.target.value)} />}<div className="profile-actions"><button className="button outline" onClick={() => setEditing(null)}>Annullér</button><button className="button primary" disabled={busy || (field === 'name' && !text.trim())} onClick={() => void save({ [field]: isList ? splitLines(text) : text })}>{busy ? 'Gemmer…' : 'Gem'}</button></div></div>;
   }
   function list(field: 'likes' | 'dislikes' | 'curiousAbout', title: string) {
     return editing === field ? editor(field, title) : <ProfileList title={title} items={profile[field]} onEdit={() => beginEdit(field)} />;
   }
   const isBlank = !existing;
   return <section className="profiles-page">
-    <div className="page-heading"><div><span className="eyebrow">FIRE PERSONER · MANGE MENINGER</span><h1>Vinprofiler<span className="accent">.</span></h1><p>Smag, erfaring og flaskerne, vi husker.</p></div></div>
-    <div className="profile-picker" aria-label="Vælg vinprofil">{members.map(name => <button key={name} aria-pressed={selected === name} className={selected === name ? 'selected' : ''} onClick={() => { setSelected(name); setEditing(null); }}>{name}{current === name ? ' · dig' : ''}</button>)}</div>
-    <details className="panel profile-settings"><summary>Billeder og medlemsvalg</summary><div className="profile-photo-manager"><div className="section-head"><div><span className="eyebrow">MEDLEMSBILLEDER</span><h2>{selected}</h2></div><small>To billeder · JPG, PNG eller WebP · højst 5 MB</small></div><div className="profile-photo-options"><PhotoUpload member={selected} purpose="identification" title="Medlemsvalg · runde 1" version={photoVersions[selected]?.identification} onUploaded={onPhotoUpdated} /><PhotoUpload member={selected} purpose="app" title="Rundt i appen · runde 2" version={photoVersions[selected]?.app} onUploaded={onPhotoUpdated} /></div><button className="profile-switch" onClick={onSwitch}>Forkert person? Skift medlem</button></div></details>
-    <div className="profile-hero"><MemberAvatar member={selected} version={photoVersions[selected]?.app} /><div><span className="eyebrow light">VINPROFIL · {selected.toUpperCase()}</span><div className="profile-hero-line"><h2>{profile.name}</h2><EditButton label="Redigér navn" onClick={() => beginEdit('name')} /></div><div className="profile-hero-line"><p>{profile.introduction || 'Profilen er klar til at blive udfyldt.'}</p><EditButton label="Redigér kort om mig" onClick={() => beginEdit('introduction')} /></div></div></div>
+    <div className="page-heading"><div><span className="eyebrow">VINVENNER · MANGE MENINGER</span><h1>Vinprofiler<span className="accent">.</span></h1><p>Smag, erfaring og flaskerne, vi husker.</p></div></div>
+    <div className="profile-picker" aria-label="Vælg vinprofil">{members.map(name => <button key={name} aria-pressed={selected === name} className={selected === name ? 'selected' : ''} onClick={() => { setSelected(name); setEditing(null); }}>{nameOf(name)}{actor === name ? ' · dig' : ''}</button>)}</div>
+    <details className="panel profile-settings"><summary>Billeder og medlemsvalg</summary><div className="profile-photo-manager"><div className="section-head"><div><span className="eyebrow">MEDLEMSBILLEDER</span><h2>{nameOf(selected)}</h2></div><small>To billeder · JPG, PNG eller WebP · højst 5 MB</small></div><div className="profile-photo-options"><PhotoUpload member={selected} purpose="identification" title="Medlemsvalg · runde 1" version={photoVersions[selected]?.identification} onUploaded={onPhotoUpdated} /><PhotoUpload member={selected} purpose="app" title="Rundt i appen · runde 2" version={photoVersions[selected]?.app} onUploaded={onPhotoUpdated} /></div><button className="profile-switch" onClick={onSwitch}>Forkert person? Skift medlem</button></div></details>
+    <div className="profile-hero"><MemberAvatar member={selected} version={photoVersions[selected]?.app} /><div><span className="eyebrow light">VINPROFIL · {nameOf(selected).toUpperCase()}</span><div className="profile-hero-line"><h2>{nameOf(selected)}</h2>{selected === actor && <EditButton label="Redigér navn" onClick={() => beginEdit('name')} />}</div><div className="profile-hero-line"><p>{profile.introduction || 'Profilen er klar til at blive udfyldt.'}</p><EditButton label="Redigér kort om mig" onClick={() => beginEdit('introduction')} /></div></div></div>
     {editing === 'name' && editor('name', 'Navn', false)}{editing === 'introduction' && editor('introduction', 'Kort om mig')}
-    {isBlank && <div className="empty"><h2>{selected}s vinprofil venter</h2><p>Brug redigerikonerne til at tilføje favoritter, erfaringer og smagsdiagrammer.</p></div>}
+    {isBlank && <div className="empty"><h2>{nameOf(selected)}s vinprofil venter</h2><p>Brug redigerikonerne til at tilføje favoritter, erfaringer og smagsdiagrammer.</p></div>}
     <div className="profile-layout"><div className="profile-preferences">{editing === 'background' ? editor('background', 'Baggrund og erfaring') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">BAGGRUND</span><h2>Min vej ind i vin</h2></div><EditButton label="Redigér baggrund" onClick={() => beginEdit('background')} /></div><p>{profile.background || 'Ikke udfyldt endnu.'}</p></article>}{list('likes', 'Det kan jeg lide')}{list('dislikes', 'Det vælger jeg sjældent')}{list('curiousAbout', 'Nysgerrig på')}</div>{editing === 'philosophy' ? editor('philosophy', 'Min tilgang til vin') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">MIN TILGANG</span><h2>Smag, kvalitet og værdi</h2></div><EditButton label="Redigér tilgang til vin" onClick={() => beginEdit('philosophy')} /></div><p>{profile.philosophy || 'Ikke udfyldt endnu.'}</p></article>}</div>
     <section className="profile-tastes"><div className="section-head"><div><span className="eyebrow">SMAGSPROFILER</span><h2>Flere sider af smagen</h2><p className="small muted">Opret en vintype, og angiv de karakteristika og smagsnoter, du foretrækker.</p></div><button className="button outline" onClick={() => beginTaste('new')}>＋ Tilføj vintype</button></div>{editing === 'taste' && tasteMode === 'new' && tasteEditor()}{profile.tasteProfiles.map(item => <div className="profile-taste-wrapper" key={item.id}>{editing === 'taste' && taste?.id === item.id ? tasteEditor() : <><div className="profile-taste-edit"><EditButton label={`Redigér navn på ${item.name}`} onClick={() => beginTaste('name', item)} /><button type="button" className="edit-button profile-remove" aria-label={`Fjern ${item.name}`} title={`Fjern ${item.name}`} disabled={busy} onClick={() => void removeTaste(item)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div><TasteCard item={item} editing={false} onChange={() => {}} onEditPreferences={() => beginTaste('preferences', item)} /></>}</div>)}{!profile.tasteProfiles.length && editing !== 'taste' && <div className="empty"><p>Der er endnu ikke tilføjet vintyper.</p></div>}</section>
     {editing === 'stories' ? editor('stories', 'Mine vinhistorier') : <section className="profile-story"><div className="profile-card-heading"><span className="eyebrow">VINE OG HISTORIER</span><EditButton label="Redigér vinhistorier" onClick={() => beginEdit('stories')} /></div>{profile.stories.length ? profile.stories.map((story, index) => <p key={index}>{story}</p>) : <p>Ikke udfyldt endnu.</p>}</section>}

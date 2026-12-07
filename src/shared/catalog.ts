@@ -1,4 +1,3 @@
-export const members = ['Lars', 'Kong C', 'Steffensen', 'Gram'] as const;
 export const characteristics = ['Syre', 'Aroma', 'Fylde', 'Krydderi', 'Sødme', 'Tannin'] as const;
 export const noteGroups = [
   {

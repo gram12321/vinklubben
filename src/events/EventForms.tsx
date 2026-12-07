@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { members } from '../shared/catalog';
+import { usePeople } from '../shared/people';
 import type { Activity, Event, Member } from '../shared/types';
 
 const id = () => crypto.randomUUID();
 
 export function EventForm({ event: current, onSave, onCancel }: { event?: Event; onSave: (event: Event) => void; onCancel: () => void }) {
+  const { members, nameOf } = usePeople();
   const [draft, setDraft] = useState<Event>(current ?? { id: id(), name: '', type: 'Vintur', startDate: '', endDate: '', participants: [...members] });
-  return <form className="panel form-stack compact-form" onSubmit={event => { event.preventDefault(); onSave({ ...draft, name: draft.name.trim() }); }}><div className="section-head"><h3>{current ? 'Redigér event' : 'Opret event'}</h3><button type="button" className="text-button" onClick={onCancel}>Luk</button></div><label>Navn<input required maxLength={100} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="Fx Vintur til Aarhus" /></label><div className="field-grid"><label>Eventtype<input required value={draft.type} onChange={event => setDraft({ ...draft, type: event.target.value })} placeholder="Vintur, smagning …" /></label><label>Fra dato<input required type="date" value={draft.startDate} onChange={event => setDraft({ ...draft, startDate: event.target.value })} /></label><label>Til dato<input required type="date" min={draft.startDate} value={draft.endDate} onChange={event => setDraft({ ...draft, endDate: event.target.value })} /></label></div><div className="field-grid"><label>Fra tidspunkt<input type="time" value={draft.startTime ?? ''} onChange={event => setDraft({ ...draft, startTime: event.target.value })} /></label><label>Til tidspunkt<input type="time" value={draft.endTime ?? ''} onChange={event => setDraft({ ...draft, endTime: event.target.value })} /></label></div><fieldset className="participant-picker"><legend>Deltagere</legend>{members.map(member => <label key={member}><input type="checkbox" checked={draft.participants.includes(member)} onChange={event => setDraft({ ...draft, participants: event.target.checked ? [...draft.participants, member] : draft.participants.filter(name => name !== member) })} />{member}</label>)}</fieldset><button className="button primary">Gem event</button></form>;
+  return <form className="panel form-stack compact-form" onSubmit={event => { event.preventDefault(); onSave({ ...draft, name: draft.name.trim() }); }}><div className="section-head"><h3>{current ? 'Redigér event' : 'Opret event'}</h3><button type="button" className="text-button" onClick={onCancel}>Luk</button></div><label>Navn<input required maxLength={100} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} placeholder="Fx Vintur til Aarhus" /></label><div className="field-grid"><label>Eventtype<input required value={draft.type} onChange={event => setDraft({ ...draft, type: event.target.value })} placeholder="Vintur, smagning …" /></label><label>Fra dato<input required type="date" value={draft.startDate} onChange={event => setDraft({ ...draft, startDate: event.target.value })} /></label><label>Til dato<input required type="date" min={draft.startDate} value={draft.endDate} onChange={event => setDraft({ ...draft, endDate: event.target.value })} /></label></div><div className="field-grid"><label>Fra tidspunkt<input type="time" value={draft.startTime ?? ''} onChange={event => setDraft({ ...draft, startTime: event.target.value })} /></label><label>Til tidspunkt<input type="time" value={draft.endTime ?? ''} onChange={event => setDraft({ ...draft, endTime: event.target.value })} /></label></div><fieldset className="participant-picker"><legend>Deltagere</legend>{members.map(member => <label key={member}><input type="checkbox" checked={draft.participants.includes(member)} onChange={event => setDraft({ ...draft, participants: event.target.checked ? [...draft.participants, member] : draft.participants.filter(name => name !== member) })} />{nameOf(member)}</label>)}</fieldset><button className="button primary">Gem event</button></form>;
 }
 
-function normalizePointPlaces(places: Activity['pointPlaces']): Activity['pointPlaces'] {
+function normalizePointPlaces(places: Activity['pointPlaces'], members: Member[]): Activity['pointPlaces'] {
   if (!places) return places;
   const groups = new Map<number, Member[]>();
   for (const member of members) {
@@ -26,7 +27,7 @@ function normalizePointPlaces(places: Activity['pointPlaces']): Activity['pointP
   return normalized;
 }
 
-function blockedPointPlaces(member: Member, places: Activity['pointPlaces']): Set<number> {
+function blockedPointPlaces(member: Member, places: Activity['pointPlaces'], members: Member[]): Set<number> {
   const counts = new Map<number, number>();
   for (const otherMember of members) {
     if (otherMember === member) continue;
@@ -39,9 +40,10 @@ function blockedPointPlaces(member: Member, places: Activity['pointPlaces']): Se
 }
 
 export function ActivityForm({ activity, eventId, onSave, onCancel }: { activity?: Activity; eventId: string; onSave: (activity: Activity) => void; onCancel: () => void }) {
+  const { members, nameOf } = usePeople();
   const [draft, setDraft] = useState<Activity>(() => {
     const initial = activity ?? { id: id(), eventId, type: 'Besøg', name: '', date: '', time: '', endTime: '', description: '', status: 'Planlagt', address: '' };
-    return { ...initial, pointPlaces: normalizePointPlaces(initial.pointPlaces) };
+    return { ...initial, pointPlaces: normalizePointPlaces(initial.pointPlaces, members) };
   });
   const placeLabels = ['1. plads', '2. plads', '3. plads', '4. plads'];
   return <form className="panel form-stack compact-form" onSubmit={event => { event.preventDefault(); onSave({ ...draft, name: draft.name.trim(), description: draft.description.trim() }); }}>
@@ -58,12 +60,12 @@ export function ActivityForm({ activity, eventId, onSave, onCancel }: { activity
       <label><input type="checkbox" checked={draft.pointGiving ?? false} onChange={event => setDraft({ ...draft, pointGiving: event.target.checked })} />Aktiviteten giver point til stillingen</label>
       {draft.pointGiving && <><p className="muted small">Ved ligaplacering deles pointene for de besatte pladser: To på 1. deler 15 point, og to på 2. deler 8. Næste placering springer over de besatte pladser.</p><div className="point-place-grid">{members.map(member => {
         const place = draft.pointPlaces?.[member];
-        const blockedPlaces = blockedPointPlaces(member, draft.pointPlaces);
-        return <label className="point-place" key={member}>{member}<select aria-label={`${member} placering`} value={place ?? ''} onChange={event => {
+        const blockedPlaces = blockedPointPlaces(member, draft.pointPlaces, members);
+        return <label className="point-place" key={member}>{nameOf(member)}<select aria-label={`${nameOf(member)} placering`} value={place ?? ''} onChange={event => {
           const pointPlaces = { ...draft.pointPlaces };
           if (event.target.value) pointPlaces[member] = Number(event.target.value) as 1 | 2 | 3 | 4;
           else delete pointPlaces[member];
-          setDraft({ ...draft, pointPlaces: normalizePointPlaces(pointPlaces) });
+          setDraft({ ...draft, pointPlaces: normalizePointPlaces(pointPlaces, members) });
         }}><option value="">Ingen placering</option>{placeLabels.map((label, index) => <option key={index + 1} value={index + 1} disabled={blockedPlaces.has(index + 1)}>{label}</option>)}</select></label>;
       })}</div></>}
     </fieldset>

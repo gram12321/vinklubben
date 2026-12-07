@@ -1,16 +1,16 @@
-import { characteristics, members, notes } from '../shared/catalog';
+import { characteristics, notes } from '../shared/catalog';
 import type { Member, Trip } from '../shared/types';
 import { grapeBlends } from '../wines/wineCatalog';
 
-export function scores(trip: Trip): Record<Member, number> {
+export function scores(trip: Trip, members: Member[], nameOf: (id: Member) => string): Record<Member, number> {
   const result = Object.fromEntries(members.map(member => [member, 0])) as Record<Member, number>;
-  for (const item of pointAwards(trip)) result[item.member] += item.points;
+  for (const item of pointAwards(trip, members, nameOf)) result[item.member] += item.points;
   return result;
 }
 
 export type PointAward = { member: Member; wine: string; category: string; points: number; explanation: string };
 
-export function pointAwards(trip: Trip): PointAward[] {
+export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) => string): PointAward[] {
   const awards: PointAward[] = [];
   const format = (value: number) => new Intl.NumberFormat('da-DK', { maximumFractionDigits: 2 }).format(value);
   const add = (member: Member, wine: string, category: string, points: number, explanation: string) => awards.push({ member, wine, category, points, explanation });
@@ -27,7 +27,7 @@ export function pointAwards(trip: Trip): PointAward[] {
       const rankedPlace = Math.max(place, nextPlace);
       const sharedPoints = placePoints.slice(rankedPlace - 1, rankedPlace - 1 + tiedMembers.length).reduce((total, points) => total + points, 0) / tiedMembers.length;
       const category = `${rankedPlace}. plads${tiedMembers.length > 1 ? ' (delt)' : ''}`;
-      for (const member of tiedMembers) add(member, activity.name, category, sharedPoints, tiedMembers.length > 1 ? `${tiedMembers.join(', ')} deler ${rankedPlace}. plads og pointene for de ${tiedMembers.length} placeringer: ${format(sharedPoints)} point til hver.` : `${rankedPlace}. plads giver ${format(sharedPoints)} point.`);
+      for (const member of tiedMembers) add(member, activity.name, category, sharedPoints, tiedMembers.length > 1 ? `${tiedMembers.map(nameOf).join(', ')} deler ${rankedPlace}. plads og pointene for de ${tiedMembers.length} placeringer: ${format(sharedPoints)} point til hver.` : `${rankedPlace}. plads giver ${format(sharedPoints)} point.`);
       nextPlace = rankedPlace + tiedMembers.length;
     }
   }
