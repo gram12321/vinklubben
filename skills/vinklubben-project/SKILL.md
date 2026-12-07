@@ -11,13 +11,13 @@ This router sets project boundaries and directs work to the smallest useful loca
 
 Read [design.md](../../docs/WorkingDocs/design.md) for confirmed product direction and unresolved choices. Read [PROJECT_INFO.md](../../docs/WorkingDocs/PROJECT_INFO.md) for current repository, persistence, access, and command facts. React, TypeScript, Vite, and Supabase are already in use; inspect the current package, source, and SQL before making claims about behavior.
 
-The current app shares trip records through Supabase with anonymous public read/write access. Member selection is stored in the browser and is not authentication. Do not introduce accounts, access controls, offline synchronization, or another external service by assumption.
+Vinklubben is the app name, intended for public use. People can create a person and group or join a listed group; the original group is named Vinklubben LKGS. The current app has no login or access control and shares trip records through Supabase with anonymous public read/write access. Member and group selection are not authentication. Do not introduce accounts, access controls, offline synchronization, or another external service by assumption.
 
 ## Ownership and evidence
 
 - Check source before assuming routes, frameworks, packages, folders, data models, tests, or scripts.
 - Keep UI, product behavior, and external data access in clear ownership areas when the implementation warrants it.
-- The four original members and additional group members should be able to use the experience comfortably from phones. Use accessible touch targets, readable layouts, and clear save/error feedback appropriate to the feature.
+- People in any group should be able to use the experience comfortably from phones. Use accessible touch targets, readable layouts, and clear save/error feedback appropriate to the feature.
 - Separate a confirmed decision, an open question, an approved plan, and implementation evidence. Code behavior does not by itself establish that a product rule is final.
 - Do not claim a feature or verification based on a design document alone.
 

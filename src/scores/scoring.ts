@@ -8,15 +8,19 @@ export function scores(trip: Trip, members: Member[], nameOf: (id: Member) => st
   return result;
 }
 
-export type PointAward = { member: Member; wine: string; category: string; points: number; explanation: string };
+export type PointAward = { member: Member; wine: string; category: string; points: number; explanation: string; eventId: string; activityId: string };
 
 export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) => string): PointAward[] {
   const awards: PointAward[] = [];
   const format = (value: number) => new Intl.NumberFormat('da-DK', { maximumFractionDigits: 2 }).format(value);
-  const add = (member: Member, wine: string, category: string, points: number, explanation: string) => awards.push({ member, wine, category, points, explanation });
+  let eventId = '';
+  let activityId = '';
+  const add = (member: Member, wine: string, category: string, points: number, explanation: string) => awards.push({ member, wine, category, points, explanation, eventId, activityId });
   const placePoints = [10, 5, 3, 1] as const;
   for (const activity of trip.activities) {
     if (!activity.pointGiving) continue;
+    eventId = activity.eventId;
+    activityId = activity.id;
     const groups = new Map<number, Member[]>();
     for (const member of members) {
       const place = activity.pointPlaces?.[member];
@@ -62,6 +66,8 @@ export function pointAwards(trip: Trip, members: Member[], nameOf: (id: Member) 
   };
 
   for (const wine of trip.wines) {
+    eventId = wine.eventId;
+    activityId = wine.activityId;
     const guesses = members.flatMap(member => wine.guesses[member] ? [{ member, guess: wine.guesses[member]! }] : []);
     scoreCategory(wine, wine.facts.color, guesses.map(({ member, guess }) => ({ member, value: guess.color })), 1, 'Type');
     scoreCategory(wine, wine.facts.country, guesses.map(({ member, guess }) => ({ member, value: guess.country })), 3, 'Land');

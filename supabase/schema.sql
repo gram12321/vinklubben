@@ -28,7 +28,7 @@ alter table public.vinklubben_records enable row level security;
 grant select on public.vinklubben_records to anon, authenticated;
 create policy "Anyone can view trip records" on public.vinklubben_records for select to anon, authenticated using (true);
 insert into public.vinklubben_people(id,name) values ('lars','Lars'),('kong-c','Kong C'),('steffensen','Steffensen'),('gram','Gram');
-insert into public.vinklubben_groups(id,name) values ('vinklubben','Vinklubben');
+insert into public.vinklubben_groups(id,name) values ('vinklubben','Vinklubben LKGS');
 insert into public.vinklubben_memberships(group_id,person_id) select 'vinklubben', id from public.vinklubben_people;
 alter table public.vinklubben_people enable row level security;
 alter table public.vinklubben_groups enable row level security;

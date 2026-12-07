@@ -5,6 +5,7 @@ import { Radar } from '../ui/Radar';
 import type { RatingSeries } from '../ui/Radar';
 import { characteristics, notes } from '../shared/catalog';
 import type { Answers, Member, Wine } from '../shared/types';
+import { calculateWineChartData } from './wineChartData';
 
 const memberColors = ['#b66345', '#527fa0', '#8a6aab', '#c18a2e', '#38886d', '#a6548c'];
 
@@ -13,31 +14,11 @@ function ExpandableChart({ title, children }: { title: string; children: ReactNo
   return <><div className="chart-scroll"><button type="button" className="chart-open" aria-label={`Vis ${title} i fuld skærm`} onClick={() => dialogRef.current?.showModal()}>{children}</button></div><dialog ref={dialogRef} className="chart-dialog" aria-label={title} onClick={event => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}><button type="button" className="club-photo-close" aria-label="Luk fuld skærm" onClick={() => dialogRef.current?.close()}>×</button><div className="chart-dialog-content"><h3>{title}</h3>{children}</div></dialog></>;
 }
 
-function average(values: number[]): number | null {
-  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-}
-
 export function WineCharts({ wine, previewMember, previewTasting, guess }: { wine: Wine; previewMember: Member; previewTasting: Wine['tastings'][Member]; guess: Answers }) {
   const { members, nameOf } = usePeople();
   const colorOf = (member: Member) => memberColors[Math.max(0, members.indexOf(member)) % memberColors.length];
   const [visibleMembers, setVisibleMembers] = useState<Member[]>([]);
-  const tastingFor = (member: Member) => previewMember === member && previewTasting ? previewTasting : wine.tastings[member];
-  const tastings = members.flatMap(member => { const tasting = tastingFor(member); return tasting ? [tasting] : []; });
-  const noteValues = notes.map(note => average(tastings.flatMap(tasting => {
-    const intensity = tasting.notes[note];
-    return intensity === undefined ? [] : [typeof intensity === 'number' ? intensity : 5];
-  })));
-  const guessFor = (member: Member) => previewMember === member ? guess : wine.guesses[member];
-  const characteristicValues = characteristics.map(name => average(members.flatMap(member => {
-    const rating = guessFor(member)?.characteristics?.[name];
-    return typeof rating === 'number' ? [rating] : [];
-  })));
-  const memberRatings = members.map(member => {
-    const tasting = tastingFor(member);
-    const noteRatings = notes.map(note => tasting?.notes[note] === undefined ? null : typeof tasting.notes[note] === 'number' ? tasting.notes[note]! : 5);
-    const characteristicRatings = characteristics.map(name => guessFor(member)?.characteristics?.[name] ?? null);
-    return { member, noteRatings, characteristicRatings };
-  });
+  const { noteValues, characteristicValues, memberRatings } = calculateWineChartData(wine, previewMember, previewTasting, guess, members);
   const overlaysFor = (key: 'noteRatings' | 'characteristicRatings'): RatingSeries[] => memberRatings
     .filter(item => visibleMembers.includes(item.member) && item[key].some(value => value !== null))
     .map(item => ({ name: nameOf(item.member), color: colorOf(item.member), values: item[key] }));

@@ -40,7 +40,7 @@ end $$;
 insert into public.vinklubben_people(id,name)
 select v.id, coalesce((select nullif(case when m.person_id='kong-c' and btrim(r.data->>'name')='Jonathan' then 'Kong C' else btrim(r.data->>'name') end,'') from public.vinklubben_records r join member_id_map m on m.old_name = r.data->>'member' where r.kind = 'profile' and m.person_id = v.id limit 1), v.name)
 from (values ('lars','Lars'),('kong-c','Kong C'),('steffensen','Steffensen'),('gram','Gram')) v(id,name);
-insert into public.vinklubben_groups values ('vinklubben','Vinklubben');
+insert into public.vinklubben_groups values ('vinklubben','Vinklubben LKGS');
 insert into public.vinklubben_memberships select 'vinklubben', id from public.vinklubben_people;
 
 alter table public.vinklubben_records add column group_id text not null default 'vinklubben' references public.vinklubben_groups(id);

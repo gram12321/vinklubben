@@ -1,6 +1,6 @@
 # Vinklubben Agent Instructions
 
-This is the canonical project authority for the Vinklubben trip site.
+This is the canonical project authority for the Vinklubben app.
 
 ## Agent workflow
 
@@ -16,7 +16,8 @@ Use the number to communicate scope and uncertainty, not confidence or effort. F
 
 ## Project direction and current model
 
-- Vinklubben is a phone-first trip companion for its four original members. The app also supports additional people and multiple groups; the intended experience includes trip planning, shared wine experiences and tastings, member profiles, a shared cellar, and friendly price guessing.
+- Vinklubben is the app name and the app is intended for public use as a phone-first wine and trip companion. People can create a person, create a group, or join a listed group. The original group is named Vinklubben LKGS; do not treat Vinklubben as a fixed group name.
+- The app currently has no login or access control. Its shared Supabase data is publicly readable and writable through the public client; person and group selection do not authenticate users or restrict access.
 - The current application is a React and TypeScript Vite app. Supabase is already used for shared trip records and profile photos; do not describe it as a future candidate.
 - Current shared records use anonymous public read/write access. Choosing a member in the browser is not authentication or an access boundary. Do not add login, private access controls, or another data service by assumption.
 - Keep phone use central. Current access, sharing, and offline behavior are documented in [project information](docs/WorkingDocs/PROJECT_INFO.md); product direction and unresolved choices belong in [design](docs/WorkingDocs/design.md).

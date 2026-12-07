@@ -4,6 +4,8 @@ This glossary records stable Vinklubben terms. Product direction and open choice
 
 | Term | Meaning |
 |---|---|
+| App name | Vinklubben is the name of the app, not a group. |
+| Original group | The initial group has the stable ID `vinklubben` and the display name Vinklubben LKGS. |
 | Person | A shared record with a stable ID and editable display name. A person record does not verify who is using the browser. |
 | Group | A shared-data scope with a stable ID. Different groups may have the same display name. |
 | Membership | A link between a person and a group. A person may belong to multiple groups; membership is not an access boundary. |

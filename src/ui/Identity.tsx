@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Group, Member, Membership, Person } from '../shared/types';
 import type { PhotoVersions } from '../profiles/memberPhotos';
 import { MemberAvatar } from './MemberAvatar';
+import { BrandMark } from './BrandMark';
 
 export function Identity({ people, groups, memberships, member, setMember, selectGroup, createPerson, createGroup, joinGroup, photoVersions, connected, connectionError, connectionMessage }: {
   people: Person[]; groups: Group[]; memberships: Membership[]; member: Member | null;
@@ -18,7 +19,7 @@ export function Identity({ people, groups, memberships, member, setMember, selec
     try { await action(); setName(''); } catch { setError('Kunne ikke gemme. Kontrollér forbindelsen og prøv igen.'); }
     finally { setBusy(false); }
   }
-  return <main className="identity"><div className="identity-inner"><div className="brand"><span className="brand-mark">V</span><span>VINKLUBBEN</span></div>
+  return <main className="identity"><div className="identity-inner"><div className="brand"><BrandMark /><span>VINKLUBBEN</span></div>
     {!connected ? <p role="status">{connectionError ? `F\u00e6lles data kunne ikke indl\u00e6ses: ${connectionMessage}` : 'Forbinder til f\u00e6lles data \u2026'}</p> : !person ? <><div className="identity-copy"><h1>Hvem har<br /><em>glasset?</em></h1><p>Vælg en person. Valget er ikke et login.</p></div>
       <div className="member-grid">{people.map(item => <button className="member-card" key={item.id} onClick={() => setMember(item.id)}><MemberAvatar member={item.id} purpose="identification" version={photoVersions[item.id]?.identification} /><strong>{item.name}</strong></button>)}</div>
       <form className="panel form-stack" onSubmit={event => { event.preventDefault(); void perform(() => createPerson(name)); }}><label>Opret person<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label><button className="button primary" disabled={busy || !name.trim()}>Opret person</button></form></> : <>

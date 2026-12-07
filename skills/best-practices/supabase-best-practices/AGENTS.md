@@ -20,4 +20,4 @@ Read `SKILL.md` first. This directory contains reusable Supabase/Postgres perfor
 
 ## Current Repo Bias
 
-Supabase is optional. When approved for a concrete shared-data need, keep data access behind a focused boundary and define member ownership and access policies for the feature.
+Supabase is the current shared-data service. The app has no login or access control and allows anonymous public read/write access; person selection and group membership do not authorize access. Keep data access behind a focused boundary and document any approved access-model changes.

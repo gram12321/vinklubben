@@ -20,7 +20,7 @@ Explore product decisions with the user before implementation. This is a design 
 ## Workflow
 
 1. Read repository instructions and the smallest relevant current design context.
-2. State the decision being explored and constraints: four members, phone-first use, React and TypeScript intent, optional Tailwind, and no assumed backend.
+2. State the decision being explored and constraints: public multi-group use, phone-first design, React and TypeScript with Vite, and the existing Supabase shared-data model. Do not assume login, access controls, or another backend.
 3. Ask only questions the repository cannot answer when the choice materially affects the outcome.
 4. Present a small set of options with user impact, implementation impact, and a recommendation.
 5. Record durable decisions in the current design authority when appropriate.

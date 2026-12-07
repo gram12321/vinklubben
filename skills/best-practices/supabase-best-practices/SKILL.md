@@ -5,7 +5,7 @@ description: Use when Vinklubben has an approved concrete requirement for Supaba
 
 # Supabase Best Practices
 
-Supabase is a candidate, not an assumed project dependency. Use this skill only after a concrete shared-data need and its access model have been approved.
+Supabase is the app's current shared-data service. Use this skill for concrete Supabase data, query, access-policy, or backend changes after the requirement and access model have been established.
 
 ## Use when
 

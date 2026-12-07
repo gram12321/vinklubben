@@ -1,10 +1,10 @@
 # Vinklubben
 
-A phone-friendly trip site for the four original wine-club members to share wine experiences, follow trip plans, taste wine, and keep a friendly score.
+Vinklubben is a phone-first wine and trip app intended for public use. The app name is separate from group names; the original group is named Vinklubben LKGS.
 
 ## Current prototype
 
-The React and TypeScript app supports additional people and multiple groups. In the selected group, people share events, activities, group-level and event wines, guesses, tastings, a cellar, and member wine profiles. People can create groups or join a listed group.
+The React and TypeScript app lets people create a person, create a group, or join a listed group. In the selected group, people share events, activities, group-level and event wines, guesses, tastings, a cellar, and member wine profiles.
 
 The main navigation opens Forside, Event, Vin, Kælder, and Stillingen; the Vin page is titled Smagte vine. The camera action starts a wine entry. The user menu links to Vinprofiler and Person og billeder and lets a person switch groups.
 
