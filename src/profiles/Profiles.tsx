@@ -4,6 +4,7 @@ import { characteristics, noteGroups, notes } from '../shared/catalog';
 import { usePeople } from '../shared/people';
 import { MemberAvatar } from '../ui/MemberAvatar';
 import { EditButton } from '../ui/EditButton';
+import { Radar } from '../ui/Radar';
 import { uploadMemberPhoto } from './memberPhotos';
 import type { PhotoVersions, ProfilePhotoPurpose } from './memberPhotos';
 import type { Characteristic, Member, TastingNote, WineProfile } from '../shared/types';
@@ -26,28 +27,13 @@ function PhotoUpload({ member, purpose, title, version, onUploaded }: { member: 
   return <article className="profile-photo-option"><MemberAvatar member={member} purpose={purpose} version={version} /><div className="profile-photo-copy"><strong>{title}</strong><small>{purpose === 'identification' ? 'Vises, når man vælger medlem.' : 'Vises ved point og rundt i appen.'}</small><label className="button outline profile-photo-upload">{busy ? 'Uploader…' : 'Vælg billede'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={choosePhoto} /></label>{message && <small className="profile-photo-message" role="status">{message}</small>}</div></article>;
 }
 
-function Radar({ labels, values, title, onEdit, onEmptyClick }: { labels: readonly string[]; values: (number | null)[]; title: string; onEdit?: () => void; onEmptyClick?: () => void }) {
-  const axes = labels.flatMap((label, index) => values[index] === null ? [] : [{ label, value: values[index] as number }]);
-  if (!axes.length) {
+function ProfileRadar({ labels, values, title, grouped, onEdit, onEmptyClick }: { labels: readonly string[]; values: (number | null)[]; title: string; grouped: boolean; onEdit?: () => void; onEmptyClick?: () => void }) {
+  if (!values.some(value => value !== null)) {
     const handleEmptyClick = onEmptyClick ?? onEdit;
     return handleEmptyClick ? <button type="button" className="wheel-empty profile-chart-button" onClick={handleEmptyClick} aria-label={`Tilføj præferencer: ${title}`}>Tilføj dine præferencer for at tegne diagrammet.</button> : <div className="wheel-empty">Tilføj dine præferencer for at tegne diagrammet.</div>;
   }
-  const center = 190, radius = 112;
-  const point = (index: number, value: number) => {
-    const angle = -Math.PI / 2 + index * 2 * Math.PI / axes.length;
-    return { x: center + Math.cos(angle) * radius * value / 10, y: center + Math.sin(angle) * radius * value / 10 };
-  };
-  const labelPoint = (index: number) => {
-    const angle = -Math.PI / 2 + index * 2 * Math.PI / axes.length;
-    return { x: center + Math.cos(angle) * 143, y: center + Math.sin(angle) * 143 };
-  };
-  const chart = <svg viewBox="0 0 380 380" role="img" aria-label={title}><title>{title}</title>
-    {[2.5, 5, 7.5, 10].map(level => <polygon key={level} className="wheel-grid" points={axes.map((_, index) => { const p = point(index, level); return `${p.x},${p.y}`; }).join(' ')} />)}
-    {axes.map((axis, index) => { const p = point(index, 10); return <line key={axis.label} x1={center} y1={center} x2={p.x} y2={p.y} className="wheel-grid" />; })}
-    {axes.length > 2 && <polygon className="wheel-area" points={axes.map((axis, index) => { const p = point(index, axis.value); return `${p.x},${p.y}`; }).join(' ')} />}
-    {axes.map((axis, index) => { const p = point(index, axis.value), lp = labelPoint(index); return <g key={axis.label}><circle className="wheel-point" cx={p.x} cy={p.y} r="4" /><text x={lp.x} y={lp.y} textAnchor={lp.x < center - 8 ? 'end' : lp.x > center + 8 ? 'start' : 'middle'} dominantBaseline="middle">{axis.label}</text></g>; })}
-  </svg>;
-  return onEdit ? <button type="button" className="profile-chart-button" onClick={onEdit} aria-label={`Redigér præferencer: ${title}`}>{chart}</button> : chart;
+  const chart = <Radar labels={labels} values={values} series={[]} title={title} hideUnrated grouped={grouped} characteristicWheel={!grouped} />;
+  return <div className="chart-scroll">{onEdit ? <button type="button" className="profile-chart-button" onClick={onEdit} aria-label={`Redigér præferencer: ${title}`}>{chart}</button> : chart}</div>;
 }
 
 const splitLines = (value: string) => value.split('\n').map(item => item.trim()).filter(Boolean);
@@ -60,7 +46,7 @@ function ProfileList({ title, items, onEdit }: { title: string; items: string[];
 function TasteCard({ item, editing, onChange, onEditPreferences, onEmptyClick }: { item: WineProfile['tasteProfiles'][number]; editing: boolean; onChange: (next: WineProfile['tasteProfiles'][number]) => void; onEditPreferences?: () => void; onEmptyClick?: () => void }) {
   const chart = (title: string, labels: readonly (Characteristic | TastingNote)[], ratings: Partial<Record<Characteristic | TastingNote, number>>, key: 'characteristics' | 'notes') => {
     const input = (label: Characteristic | TastingNote) => <label key={label}>{label}<select aria-label={`${item.name}: ${label}`} value={ratings[label] ?? ''} onChange={event => onChange({ ...item, [key]: { ...ratings, [label]: event.target.value ? Number(event.target.value) : undefined } })}><option value="">—</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>;
-    return <div className={`profile-taste-chart ${key}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><Radar labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} onEmptyClick={onEmptyClick} />{editing && <div className="profile-rating-inputs">{key === 'notes' ? noteGroups.map(origin => <section className="profile-note-origin" key={origin.origin}><strong>{origin.origin}</strong>{origin.families.map(family => <details key={family.name}><summary>{family.name}</summary>{family.notes.map(input)}</details>)}</section>) : labels.map(input)}</div>}</div>;
+    return <div className={`profile-taste-chart ${key} ${key === 'notes' ? 'taste-wheel' : 'radar-panel'}`}><h4>{title}</h4><p className="small muted">Foretrukken styrke · 1–10</p><ProfileRadar grouped={key === 'notes'} labels={labels} values={labels.map(label => ratings[label] ?? null)} title={`${item.name}: ${title.toLowerCase()}`} onEdit={editing ? undefined : onEditPreferences} onEmptyClick={onEmptyClick} />{editing && <div className="profile-rating-inputs">{key === 'notes' ? noteGroups.map(origin => <section className="profile-note-origin" key={origin.origin}><strong>{origin.origin}</strong>{origin.families.map(family => <details key={family.name}><summary>{family.name}</summary>{family.notes.map(input)}</details>)}</section>) : labels.map(input)}</div>}</div>;
   };
   return <article className="panel profile-taste-card"><h3>{item.name}</h3><div className="profile-taste-grid">{chart('Foretrukne karakteristika', characteristics, item.characteristics, 'characteristics')}{chart('Foretrukne smagsnoter', notes, item.notes, 'notes')}</div></article>;
 }
@@ -68,6 +54,7 @@ function TasteCard({ item, editing, onChange, onEditPreferences, onEmptyClick }:
 export function Profiles({ mode, current, actor, profiles, onSwitch, photoVersions, onPhotoUpdated, onSave, onRename }: { mode: 'profiles' | 'person'; current: Member; actor: Member; profiles: WineProfile[]; onSwitch: () => void; photoVersions: PhotoVersions; onPhotoUpdated: (member: Member, purpose: ProfilePhotoPurpose, version: number) => void; onSave: (profile: WineProfile, previous?: WineProfile) => Promise<boolean>; onRename: (id: Member, name: string) => Promise<boolean> }) {
   const { members, nameOf } = usePeople();
   const [selected, setSelected] = useState<Member>(current);
+  const [profileSection, setProfileSection] = useState<'about' | 'preferences' | 'tastes' | 'stories'>('about');
   const [editing, setEditing] = useState<'name' | 'introduction' | 'background' | 'philosophy' | 'likes' | 'dislikes' | 'curiousAbout' | 'stories' | 'taste' | null>(null);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
@@ -131,12 +118,20 @@ export function Profiles({ mode, current, actor, profiles, onSwitch, photoVersio
   const isBlank = !existing;
   return <section className="profiles-page">
     <div className="page-heading"><div><span className="eyebrow">VINVENNER · MANGE MENINGER</span><h1>Vinprofiler<span className="accent">.</span></h1><p>Smag, erfaring og flaskerne, vi husker.</p></div></div>
-    <div className="profile-picker" aria-label="Vælg vinprofil">{members.map(name => <button key={name} aria-pressed={selected === name} className={selected === name ? 'selected' : ''} onClick={() => { setSelected(name); setEditing(null); }}>{nameOf(name)}{actor === name ? ' · dig' : ''}</button>)}</div>
+    <div className="profile-picker" aria-label="Vælg vinprofil">{members.map(name => <button key={name} aria-pressed={selected === name} className={selected === name ? 'selected' : ''} onClick={() => { setSelected(name); setEditing(null); setProfileSection('about'); }}>{nameOf(name)}{actor === name ? ' · dig' : ''}</button>)}</div>
+    <nav className="segmented profile-tabs" aria-label="Profilens afsnit">{([['about', 'Om mig'], ['preferences', 'Præferencer'], ['tastes', 'Smagsprofiler'], ['stories', 'Vinhistorier']] as const).map(([key, label]) => <button key={key} type="button" className={profileSection === key ? 'active' : ''} aria-pressed={profileSection === key} onClick={() => setProfileSection(key)}>{label}</button>)}</nav>
+    {profileSection === 'about' && <>
     <div className="profile-hero"><MemberAvatar member={selected} version={photoVersions[selected]?.app} /><div><span className="eyebrow light">VINPROFIL · {nameOf(selected).toUpperCase()}</span><div className="profile-hero-line"><h2>{nameOf(selected)}</h2></div><div className="profile-hero-line"><p>{profile.introduction || 'Profilen er klar til at blive udfyldt.'}</p><EditButton label="Redigér kort om mig" onClick={() => beginEdit('introduction')} /></div></div></div>
     {editing === 'introduction' && editor('introduction', 'Kort om mig')}
-    {isBlank && <div className="empty"><h2>{nameOf(selected)}s vinprofil venter</h2><p>Brug redigerikonerne til at tilføje favoritter, erfaringer og smagsdiagrammer.</p></div>}
-    <div className="profile-layout"><div className="profile-preferences">{editing === 'background' ? editor('background', 'Baggrund og erfaring') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">BAGGRUND</span><h2>Min vej ind i vin</h2></div><EditButton label="Redigér baggrund" onClick={() => beginEdit('background')} /></div><p>{profile.background || 'Ikke udfyldt endnu.'}</p></article>}{list('likes', 'Det kan jeg lide')}{list('dislikes', 'Det vælger jeg sjældent')}{list('curiousAbout', 'Nysgerrig på')}</div>{editing === 'philosophy' ? editor('philosophy', 'Min tilgang til vin') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">MIN TILGANG</span><h2>Smag, kvalitet og værdi</h2></div><EditButton label="Redigér tilgang til vin" onClick={() => beginEdit('philosophy')} /></div><p>{profile.philosophy || 'Ikke udfyldt endnu.'}</p></article>}</div>
+    {isBlank && <div className="empty"><h2>{nameOf(selected)}s vinprofil venter</h2><p>Brug fanerne til at tilføje oplysninger om personen, præferencer, smagsprofiler og vinhistorier.</p></div>}
+    <div className="profile-preferences">{editing === 'background' ? editor('background', 'Baggrund og erfaring') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">BAGGRUND</span><h2>Min vej ind i vin</h2></div><EditButton label="Redigér baggrund" onClick={() => beginEdit('background')} /></div><p>{profile.background || 'Ikke udfyldt endnu.'}</p></article>}{editing === 'philosophy' ? editor('philosophy', 'Min tilgang til vin') : <article className="panel profile-about"><div className="profile-card-heading"><div><span className="eyebrow">MIN TILGANG</span><h2>Smag, kvalitet og værdi</h2></div><EditButton label="Redigér tilgang til vin" onClick={() => beginEdit('philosophy')} /></div><p>{profile.philosophy || 'Ikke udfyldt endnu.'}</p></article>}</div>
+    </>}
+    {profileSection === 'preferences' && <div className="profile-preferences">{list('likes', 'Det kan jeg lide')}{list('dislikes', 'Det vælger jeg sjældent')}{list('curiousAbout', 'Nysgerrig på')}</div>}
+    {profileSection === 'tastes' && <>
     <section className="profile-tastes"><div className="section-head"><div><span className="eyebrow">SMAGSPROFILER</span><h2>Flere sider af smagen</h2><p className="small muted">Opret en vintype, og angiv de karakteristika og smagsnoter, du foretrækker.</p></div><button className="button outline" onClick={() => beginTaste('new')}>＋ Tilføj vintype</button></div>{editing === 'taste' && tasteMode === 'new' && tasteEditor()}{profile.tasteProfiles.map(item => <div className="profile-taste-wrapper" key={item.id}>{editing === 'taste' && taste?.id === item.id ? tasteEditor() : <><div className="profile-taste-edit"><EditButton label={`Redigér navn på ${item.name}`} onClick={() => beginTaste('name', item)} /><button type="button" className="edit-button profile-remove" aria-label={`Fjern ${item.name}`} title={`Fjern ${item.name}`} disabled={busy} onClick={() => void removeTaste(item)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div><TasteCard item={item} editing={false} onChange={() => {}} onEditPreferences={() => beginTaste('preferences', item)} /></>}</div>)}{!profile.tasteProfiles.length && editing !== 'taste' && <div className="empty"><p>Der er endnu ikke tilføjet vintyper.</p></div>}</section>
+    </>}
+    {profileSection === 'stories' && <>
     {editing === 'stories' ? editor('stories', 'Mine vinhistorier') : <section className="profile-story"><div className="profile-card-heading"><span className="eyebrow">VINE OG HISTORIER</span><EditButton label="Redigér vinhistorier" onClick={() => beginEdit('stories')} /></div>{profile.stories.length ? profile.stories.map((story, index) => <p key={index}>{story}</p>) : <p>Ikke udfyldt endnu.</p>}</section>}
+    </>}
   </section>;
 }

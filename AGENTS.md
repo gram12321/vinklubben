@@ -23,6 +23,10 @@ Use the number to communicate scope and uncertainty, not confidence or effort. F
 - Inspect current source and SQL before making implementation claims or changing data behavior. A design statement or trip-planning document does not prove what the app implements.
 - Do not expose server-only credentials in browser code or VITE_ variables.
 
+## Language and naming
+
+- Use English for non-user-facing code, including identifiers, filenames, and comments. Use Danish for text shown to users. Name pages and navigation keys after their current purpose; domain terms such as scoring may remain where they describe the underlying calculation.
+
 ## Documentation boundaries
 
 Read the [documentation workflow](docs/WorkingDocs/documentation-workflow.md) before broad documentation changes. Put each fact in its owning document and link to it elsewhere. Keep confirmed decisions, open questions, plans, current implementation evidence, vocabulary, and committed history distinct.

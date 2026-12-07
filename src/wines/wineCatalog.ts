@@ -1,6 +1,6 @@
 import type { WineType } from '../shared/types';
 
-// Et vejledende udvalg; egne lande, regioner og druer kan stadig indtastes.
+// Suggested options; users can still enter their own countries, regions, and grapes.
 export const regions: Record<string, string[]> = {
   Frankrig: ['Alsace', 'Beaujolais', 'Bordeaux', 'Bourgogne', 'Champagne', 'Jura', 'Loire', 'Languedoc', 'Provence', 'Rhône', 'Roussillon', 'Savoie', 'Sud-Ouest'],
   Italien: ['Abruzzo', 'Alto Adige', 'Basilicata', 'Calabrien', 'Campania', 'Emilia-Romagna', 'Friuli', 'Lazio', 'Ligurien', 'Lombardiet', 'Marche', 'Piemonte', 'Puglia', 'Sardinien', 'Sicilien', 'Toscana', 'Trentino', 'Umbrien', 'Valle d’Aosta', 'Veneto'],

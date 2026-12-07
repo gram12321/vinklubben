@@ -5,7 +5,7 @@ import type { PhotoVersions } from '../profiles/memberPhotos';
 import { MemberAvatar } from '../ui/MemberAvatar';
 import type { PointAward } from './scoring';
 
-export function ScoresPage({ ranking, member, photoVersions, awards, onOpenProfile }: { ranking: { name: Member; points: number }[]; member: Member; photoVersions: PhotoVersions; awards: PointAward[]; onOpenProfile: (member: Member) => void }) {
+export function StandingsPage({ ranking, member, photoVersions, awards, onOpenProfile }: { ranking: { name: Member; points: number }[]; member: Member; photoVersions: PhotoVersions; awards: PointAward[]; onOpenProfile: (member: Member) => void }) {
   const { nameOf } = usePeople();
   const [overview, setOverview] = useState<Member | 'all' | null>(null);
   const overviewRef = useRef<HTMLElement>(null);
